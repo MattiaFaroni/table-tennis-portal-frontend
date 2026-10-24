@@ -1,0 +1,311 @@
+import type { LeaderboardEntry, RankingType } from "@/api/rankings.api";
+import { cn } from "@/lib/utils";
+
+import { RankingAvatar } from "./RankingAvatar";
+
+interface RankingsTableProps {
+  type: RankingType;
+  entries: LeaderboardEntry[];
+  rankOffset?: number;
+  leaderRating: number;
+  currentUserId?: number;
+  isAdmin?: boolean;
+  togglingUserId?: number | null;
+  onDisableUser?: (userId: number, username: string) => void;
+}
+
+function getRankStyles(rank: number) {
+  switch (rank) {
+    case 1:
+      return {
+        medal: "text-[14px] leading-none",
+        number: "text-[11px] font-semibold text-yellow-200",
+      };
+
+    case 2:
+      return {
+        medal: "text-[14px] leading-none",
+        number: "text-[11px] font-semibold text-gray-100",
+      };
+
+    case 3:
+      return {
+        medal: "text-[14px] leading-none",
+        number: "text-[11px] font-semibold text-amber-200",
+      };
+
+    default:
+      return {
+        medal: "",
+        number: "text-[11px] font-medium text-white/70",
+      };
+  }
+}
+
+function formatGap(currentRating: number, leaderRating: number) {
+  const gap = Math.round(leaderRating - currentRating);
+
+  if (gap <= 0) {
+    return "—";
+  }
+
+  return `-${gap}`;
+}
+
+function RankTrend({
+  currentRank,
+  previousRank,
+}: {
+  currentRank: number;
+  previousRank?: number;
+}) {
+  if (previousRank == null || previousRank === currentRank) {
+    return (
+      <span className="inline-flex h-4 w-4 items-center justify-center text-[10px] text-white/30">
+        —
+      </span>
+    );
+  }
+
+  const delta = previousRank - currentRank;
+  const isUp = delta > 0;
+  const absDelta = Math.abs(delta);
+
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center justify-center gap-0.5 text-[10px] font-medium",
+        isUp ? "text-emerald-300" : "text-red-300"
+      )}
+      title={
+        isUp
+          ? `Up ${absDelta} position${absDelta > 1 ? "s" : ""}`
+          : `Down ${absDelta} position${absDelta > 1 ? "s" : ""}`
+      }
+    >
+      {isUp ? (
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          className="h-3 w-3"
+        >
+          <path d="M12 4l-8 8h5v8h6v-8h5z" />
+        </svg>
+      ) : (
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          className="h-3 w-3"
+        >
+          <path d="M12 20l8-8h-5V4H9v8H4z" />
+        </svg>
+      )}
+
+      {absDelta}
+    </span>
+  );
+}
+
+export function RankingsTable({
+  type,
+  entries,
+  rankOffset = 0,
+  leaderRating,
+  currentUserId,
+  isAdmin = false,
+  togglingUserId = null,
+  onDisableUser,
+}: RankingsTableProps) {
+  if (entries.length === 0) {
+    return (
+      <div className="rounded-[1.5rem] border border-white/10 bg-[#0f0f0f] p-5 text-xs text-white/60 shadow-[0_0_0_1px_rgba(255,255,255,0.03)]">
+        No rankings available yet.
+      </div>
+    );
+  }
+
+  return (
+    <div className="overflow-x-auto rounded-[1.5rem] border border-white/10 bg-[#0f0f0f] p-5 shadow-[0_0_0_1px_rgba(255,255,255,0.03)]">
+      <table className="w-full min-w-[58rem] table-fixed border-collapse text-xs leading-5">
+        <thead>
+          <tr className="border-b border-white/10 text-xs text-white/50">
+            <th className="w-16 py-2 text-left">Rank</th>
+
+            <th className="w-10 py-2 text-center">{/* Trend */}</th>
+
+            <th className="py-2 text-left">Player</th>
+
+            <th className="w-24 py-2 text-center">Rating</th>
+
+            <th className="w-16 py-2 text-center">Wins</th>
+
+            <th className="w-16 py-2 text-center">Losses</th>
+
+            <th className="w-20 py-2 text-center">Matches</th>
+
+            <th className="w-20 py-2 text-center">Gap</th>
+
+            {isAdmin && <th className="w-20 py-2 text-center">Actions</th>}
+          </tr>
+        </thead>
+
+        <tbody>
+          {entries.map((entry, index) => {
+            const userId = entry.userId ?? 0;
+            const username = entry.username ?? "";
+            const rank = rankOffset + index + 1;
+            const rating = entry.rating ?? 0;
+            const matchesWon = entry.matchesWon ?? 0;
+            const matchesLost = entry.matchesLost ?? 0;
+            const previousRank = entry.previousRank;
+
+            const isCurrentUser =
+              currentUserId != null && userId === currentUserId;
+
+            const isToggling =
+              togglingUserId != null && togglingUserId === userId;
+
+            const rankStyles = getRankStyles(rank);
+
+            const roundedRating = Math.round(rating);
+
+            const gap = formatGap(roundedRating, leaderRating);
+
+            const totalMatches = matchesWon + matchesLost;
+
+            const medalEmoji =
+              rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : null;
+
+            return (
+              <tr
+                key={`${type}-${userId}-${rank}-${index}`}
+                className={cn(
+                  "border-t border-white/5 text-white/80 hover:bg-white/5",
+                  isCurrentUser &&
+                    "bg-white/[0.03] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)]"
+                )}
+              >
+                <td className="py-2 text-left">
+                  <div className="flex items-center gap-1">
+                    {rank <= 3 ? (
+                      <>
+                        <span className={rankStyles.medal}>{medalEmoji}</span>
+
+                        <span className={rankStyles.number}>{rank}</span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="inline-block w-[14px] text-[14px] leading-none" />
+
+                        <span className={rankStyles.number}>{rank}</span>
+                      </>
+                    )}
+                  </div>
+                </td>
+
+                <td className="py-2 text-center">
+                  <RankTrend currentRank={rank} previousRank={previousRank} />
+                </td>
+
+                <td className="py-2 text-left">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <RankingAvatar username={username} avatar={entry.avatar} />
+
+                    <div className="flex min-w-0 items-center gap-2">
+                      <span className="truncate text-xs text-white/90">
+                        {username}
+                      </span>
+
+                      {isCurrentUser && (
+                        <span className="shrink-0 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] tracking-[0.12em] text-white/50 uppercase">
+                          You
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </td>
+
+                <td className="py-2 text-center">
+                  <span className="text-xs font-medium text-white/85 tabular-nums">
+                    {roundedRating}
+                  </span>
+                </td>
+
+                <td className="py-2 text-center">
+                  <span className="text-xs text-emerald-300/80 tabular-nums">
+                    {matchesWon}
+                  </span>
+                </td>
+
+                <td className="py-2 text-center">
+                  <span className="text-xs text-red-300/80 tabular-nums">
+                    {matchesLost}
+                  </span>
+                </td>
+
+                <td className="py-2 text-center">
+                  <span className="text-xs font-medium text-white/80 tabular-nums">
+                    {totalMatches}
+                  </span>
+                </td>
+
+                <td className="py-2 text-center">
+                  <span
+                    className={cn(
+                      "text-xs tabular-nums",
+                      gap === "—" ? "text-white/35" : "text-white/50"
+                    )}
+                  >
+                    {gap}
+                  </span>
+                </td>
+
+                {isAdmin && (
+                  <td className="py-2 text-center whitespace-nowrap">
+                    <button
+                      type="button"
+                      disabled={isCurrentUser || isToggling || !userId}
+                      onClick={() => onDisableUser?.(userId, username)}
+                      title="Disable user"
+                      aria-label={`Disable ${username}`}
+                      className="inline-flex h-5 w-5 items-center justify-center rounded-full p-0 leading-none text-red-400 transition hover:bg-red-500/10 hover:text-red-300 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      {isToggling ? (
+                        <span className="text-[10px] leading-none">...</span>
+                      ) : (
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          className="h-4 w-4 shrink-0"
+                        >
+                          <circle
+                            cx="12"
+                            cy="12"
+                            r="9"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="M4.93 4.93l14.14 14.14"
+                          />
+                        </svg>
+                      )}
+                    </button>
+                  </td>
+                )}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
