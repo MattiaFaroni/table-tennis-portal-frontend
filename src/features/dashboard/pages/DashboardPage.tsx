@@ -208,7 +208,9 @@ export function DashboardPage() {
           <UserAvatar
             username={username || "user"}
             avatar={avatar}
-            size="xl"
+            size="2xl"
+            shape="rounded"
+            framed
             onUpload={handleUploadAvatar}
           />
         </div>

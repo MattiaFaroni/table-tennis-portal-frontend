@@ -6,7 +6,9 @@ import { AvatarCropperModal } from "./AvatarCropperModal";
 interface UserAvatarProps {
   username: string;
   avatar?: string;
-  size?: "sm" | "md" | "lg" | "xl";
+  size?: "sm" | "md" | "lg" | "xl" | "2xl";
+  shape?: "circle" | "rounded";
+  framed?: boolean;
   onUpload?: (file: File) => Promise<void>;
 }
 
@@ -14,6 +16,8 @@ export function UserAvatar({
   username,
   avatar,
   size = "md",
+  shape = "circle",
+  framed = false,
   onUpload,
 }: UserAvatarProps) {
   const [imageError, setImageError] = useState(false);
@@ -21,19 +25,30 @@ export function UserAvatar({
   const [cropperOpen, setCropperOpen] = useState(false);
 
   const sizeValue =
-    size === "xl" ? 80 : size === "lg" ? 64 : size === "md" ? 48 : 36;
+    size === "2xl"
+      ? 112
+      : size === "xl"
+        ? 80
+        : size === "lg"
+          ? 64
+          : size === "md"
+            ? 48
+            : 36;
 
   const sizeClasses =
-    size === "xl"
-      ? "h-20 w-20"
-      : size === "lg"
-        ? "h-16 w-16"
-        : size === "md"
-          ? "h-12 w-12"
-          : "h-9 w-9";
+    size === "2xl"
+      ? "h-28 w-28"
+      : size === "xl"
+        ? "h-20 w-20"
+        : size === "lg"
+          ? "h-16 w-16"
+          : size === "md"
+            ? "h-12 w-12"
+            : "h-9 w-9";
 
   const seed = `${username || "user"}-tt-portal`;
   const shouldShowFallback = !avatar || imageError;
+  const shapeClasses = shape === "rounded" ? "rounded-2xl" : "rounded-full";
 
   const handleClick = () => {
     if (onUpload) {
@@ -57,19 +72,26 @@ export function UserAvatar({
 
   return (
     <>
-      <div className="relative inline-block">
+      <div
+        className={cn(
+          "relative inline-block",
+          framed &&
+            "rounded-2xl shadow-[0_0_18px_rgba(255,255,255,0.12)] ring-2 ring-white/25 ring-offset-2 ring-offset-[#0f0f0f]"
+        )}
+      >
         {shouldShowFallback ? (
           <div
             className={cn(
               sizeClasses,
-              "inline-flex items-center justify-center overflow-hidden rounded-full"
+              "inline-flex items-center justify-center overflow-hidden",
+              shapeClasses
             )}
           >
             <BoringAvatar
               name={seed}
               size={sizeValue}
               variant="beam"
-              square={false}
+              square={shape === "rounded"}
             />
           </div>
         ) : (
@@ -78,7 +100,8 @@ export function UserAvatar({
             alt={`${username}'s avatar`}
             className={cn(
               sizeClasses,
-              "rounded-full border border-white/20 object-cover shadow-md"
+              shapeClasses,
+              "border border-white/20 object-cover shadow-md"
             )}
             onError={() => setImageError(true)}
           />
@@ -90,7 +113,10 @@ export function UserAvatar({
               type="button"
               onClick={handleClick}
               disabled={isUploading}
-              className="absolute inset-0 flex items-center justify-center rounded-full bg-black/40 opacity-0 transition-opacity hover:opacity-100 focus:opacity-100"
+              className={cn(
+                "absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity hover:opacity-100 focus:opacity-100",
+                shapeClasses
+              )}
               title="Change avatar"
               aria-label="Change avatar"
             >
@@ -117,7 +143,8 @@ export function UserAvatar({
           <div
             className={cn(
               sizeClasses,
-              "absolute inset-0 flex items-center justify-center rounded-full bg-black/50"
+              "absolute inset-0 flex items-center justify-center bg-black/50",
+              shapeClasses
             )}
           >
             <svg
