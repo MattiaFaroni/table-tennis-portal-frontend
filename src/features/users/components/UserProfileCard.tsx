@@ -300,6 +300,7 @@ export function UserProfileCard({
             <div className="min-h-0 flex-1 overflow-hidden">
               <RatingPanel
                 title={`${viewMode === "SINGLE" ? "Single" : "Double"} rating`}
+                tone={viewMode === "SINGLE" ? "amber" : "sky"}
                 current={currentElo}
                 peak={currentPeak}
                 lowest={currentLowest}

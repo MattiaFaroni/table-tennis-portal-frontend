@@ -249,6 +249,7 @@ export function DashboardPage() {
       <div className="grid gap-4 lg:grid-cols-2">
         <RatingPanel
           title="Single rating"
+          tone="amber"
           current={singleCurrent}
           peak={singlePeak}
           lowest={singleLowest}
@@ -257,6 +258,7 @@ export function DashboardPage() {
 
         <RatingPanel
           title="Double rating"
+          tone="sky"
           current={doubleCurrent}
           peak={doublePeak}
           lowest={doubleLowest}

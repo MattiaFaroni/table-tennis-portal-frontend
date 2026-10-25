@@ -1,4 +1,5 @@
 import {
+  CartesianGrid,
   Line,
   LineChart,
   ResponsiveContainer,
@@ -6,6 +7,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { ArrowDown, CircleDot, Trophy } from "lucide-react";
 
 import { EmptyChart } from "./EmptyChart";
 
@@ -17,6 +19,7 @@ interface RatingPoint {
 
 interface RatingPanelProps {
   title: string;
+  tone: "amber" | "sky";
   current: number;
   peak: number;
   lowest?: number;
@@ -44,11 +47,24 @@ function formatAxisDate(timestamp: number) {
 
 export function RatingPanel({
   title,
+  tone,
   current,
   peak,
   lowest,
   points,
 }: RatingPanelProps) {
+  const toneStyles = {
+    amber: {
+      accent: "#fbbf24",
+      panel:
+        "border-amber-400/20 bg-[linear-gradient(145deg,rgba(251,191,36,0.08),#0f0f0f_42%)]",
+    },
+    sky: {
+      accent: "#38bdf8",
+      panel:
+        "border-sky-400/20 bg-[linear-gradient(145deg,rgba(56,189,248,0.08),#0f0f0f_42%)]",
+    },
+  }[tone];
   const hasData = Boolean(points && points.length > 0);
 
   const chartData =
@@ -81,37 +97,67 @@ export function RatingPanel({
   }
 
   return (
-    <section className="rounded-[1.5rem] border border-white/10 bg-[#0f0f0f] p-5 shadow-[0_0_0_1px_rgba(255,255,255,0.03)]">
-      <p className="text-xs text-white/50">Rating chart</p>
+    <section
+      className={`rounded-[1.5rem] border p-5 shadow-[0_0_0_1px_rgba(255,255,255,0.03)] ${toneStyles.panel}`}
+    >
+      <div className="flex h-6 items-center justify-between">
+        <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
+          <span
+            aria-hidden="true"
+            className="h-4 w-1 rounded-full"
+            style={{ backgroundColor: toneStyles.accent }}
+          />
+          {title}
+        </h2>
+        <span className="text-[9px] font-medium tracking-[0.12em] text-white/35 uppercase">
+          Elo
+        </span>
+      </div>
 
-      <h2 className="mt-1 text-xs font-semibold text-white/90">{title}</h2>
+      <div className="mt-2 p-4">
+        <div className="grid grid-cols-3 border-y border-white/10">
+          <div className="h-[3.75rem] py-2">
+            <p className="flex items-center gap-1.5 text-[10px] leading-3 font-medium tracking-wide text-white/55 uppercase">
+              <CircleDot
+                aria-hidden="true"
+                className="size-3"
+                style={{ color: toneStyles.accent }}
+              />
+              Current
+            </p>
 
-      <div className="mt-4 rounded-[1.25rem] border border-white/10 bg-[#111111] p-4">
-        <div className="grid grid-cols-3 gap-3">
-          <div className="rounded-2xl bg-white/5 p-3">
-            <p className="text-xs text-white/50">Current</p>
-
-            <p className="mt-1 text-xs font-semibold text-white/90">
+            <p
+              className="mt-1 text-lg leading-6 font-semibold tabular-nums"
+              style={{ color: toneStyles.accent }}
+            >
               {current}
             </p>
           </div>
 
-          <div className="rounded-2xl bg-white/5 p-3">
-            <p className="text-xs text-white/50">Peak</p>
+          <div className="h-[3.75rem] border-l border-white/10 px-3 py-2">
+            <p className="flex items-center gap-1.5 text-[10px] leading-3 font-medium tracking-wide text-white/55 uppercase">
+              <Trophy aria-hidden="true" className="size-3 text-white/35" />
+              Peak
+            </p>
 
-            <p className="mt-1 text-xs font-semibold text-white/90">{peak}</p>
+            <p className="mt-1 text-lg leading-6 font-semibold text-white tabular-nums">
+              {peak}
+            </p>
           </div>
 
-          <div className="rounded-2xl bg-white/5 p-3">
-            <p className="text-xs text-white/50">Lowest</p>
+          <div className="h-[3.75rem] border-l border-white/10 px-3 py-2">
+            <p className="flex items-center gap-1.5 text-[10px] leading-3 font-medium tracking-wide text-white/55 uppercase">
+              <ArrowDown aria-hidden="true" className="size-3 text-white/35" />
+              Lowest
+            </p>
 
-            <p className="mt-1 text-xs font-semibold text-white/90">
+            <p className="mt-1 text-lg leading-6 font-semibold text-white tabular-nums">
               {lowestValue}
             </p>
           </div>
         </div>
 
-        <div className="mt-3 rounded-[1.25rem] border border-white/10 bg-[#151515] p-3">
+        <div className="mt-3 border-t border-white/10 pt-3">
           {hasData ? (
             <ResponsiveContainer width="100%" height={190}>
               <LineChart
@@ -123,6 +169,11 @@ export function RatingPanel({
                   bottom: 0,
                 }}
               >
+                <CartesianGrid
+                  vertical={false}
+                  stroke="rgba(255,255,255,0.06)"
+                  strokeDasharray="3 5"
+                />
                 <XAxis
                   dataKey="timestamp"
                   type="number"
@@ -171,7 +222,7 @@ export function RatingPanel({
                   contentStyle={{
                     backgroundColor: "#111",
                     borderRadius: 12,
-                    border: "1px solid rgba(255,255,255,0.12)",
+                    border: `1px solid ${toneStyles.accent}55`,
                     padding: "8px 10px",
                     fontSize: 11,
                     color: "#fff",
@@ -181,8 +232,8 @@ export function RatingPanel({
                 <Line
                   type="monotone"
                   dataKey="ratingAfter"
-                  stroke="#ffffff"
-                  strokeWidth={2.5}
+                  stroke={toneStyles.accent}
+                  strokeWidth={2}
                   dot={false}
                   activeDot={false}
                   isAnimationActive={false}
