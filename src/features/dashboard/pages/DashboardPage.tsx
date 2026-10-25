@@ -1,10 +1,7 @@
 import { uploadAvatar } from "@/api/users.api";
 import { cn } from "@/lib/utils";
-import { StatCard } from "../components/StatCard";
-import { MetricCard } from "../components/MetricCard";
 import { RatingPanel } from "../components/RatingPanel";
 import { UserAvatar } from "../components/UserAvatar";
-
 import { useMyProfile } from "../hooks/useMyProfile";
 import { useMyRatingChart } from "../hooks/useMyRatingChart";
 
@@ -14,10 +11,13 @@ import {
 } from "../hooks/aggregateRatingPoints";
 import { getAvatar } from "@/lib/avatar";
 import {
+  BarChart3,
   Flame,
   Minus,
   TrendingDown,
   TrendingUp,
+  Users,
+  UserRound,
   type LucideIcon,
 } from "lucide-react";
 
@@ -168,16 +168,16 @@ export function DashboardPage() {
   return (
     <>
       {/* Profile and overview */}
-      <div className="mb-4 rounded-[1.5rem] border border-white/10 bg-[#0f0f0f] p-5 shadow-[0_0_0_1px_rgba(255,255,255,0.03)]">
+      <div className="mb-2 rounded-[1.5rem] border border-white/10 bg-[#0f0f0f] p-3 shadow-[0_0_0_1px_rgba(255,255,255,0.03)]">
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-xs text-white/40">Overview</p>
 
-            <h1 className="mt-1 text-3xl font-semibold text-white">
+            <h1 className="mt-1 text-2xl font-semibold text-white">
               {username || "—"}
             </h1>
 
-            <div className="mt-4 flex flex-wrap gap-2">
+            <div className="mt-2 flex flex-wrap gap-2">
               <InsightBadge
                 label="Single win streak"
                 value={getStreakValue(singleStreak)}
@@ -212,32 +212,34 @@ export function DashboardPage() {
             onUpload={handleUploadAvatar}
           />
         </div>
-
-        <div className="mt-5 grid gap-3 sm:grid-cols-2">
-          <StatCard title="Single Elo" value={singleElo} />
-
-          <StatCard title="Double Elo" value={doubleElo} />
-        </div>
       </div>
 
-      {/* Main metrics */}
-      <div className="mb-4 grid gap-4 md:grid-cols-3">
-        <MetricCard
-          title="Total matches"
-          value={totalMatches}
-          footer={`${totalSingleMatches} S / ${totalDoubleMatches} D`}
+      <div className="mb-2 grid items-stretch gap-2 md:grid-cols-3">
+        <MatchCategoryCard
+          title="Single"
+          icon={UserRound}
+          tone="amber"
+          elo={singleElo}
+          matches={totalSingleMatches}
+          wins={singleWins}
+          winRate={singleWinRate}
         />
-
-        <MetricCard
-          title="Single wins"
-          value={singleWins}
-          footer={`${singleWinRate.toFixed(0)}% win rate`}
+        <MatchCategoryCard
+          title="Double"
+          icon={Users}
+          tone="sky"
+          elo={doubleElo}
+          matches={totalDoubleMatches}
+          wins={doubleWins}
+          winRate={doubleWinRate}
         />
-
-        <MetricCard
-          title="Double wins"
-          value={doubleWins}
-          footer={`${doubleWinRate.toFixed(0)}% win rate`}
+        <MatchCategoryCard
+          title="General matches"
+          icon={BarChart3}
+          tone="violet"
+          total={totalMatches}
+          singles={totalSingleMatches}
+          doubles={totalDoubleMatches}
         />
       </div>
 
@@ -267,6 +269,96 @@ export function DashboardPage() {
         </p>
       )}
     </>
+  );
+}
+
+function MatchCategoryCard({
+  title,
+  icon: Icon,
+  tone,
+  elo,
+  matches,
+  wins,
+  winRate,
+  total,
+  singles,
+  doubles,
+}: {
+  title: string;
+  icon: LucideIcon;
+  tone: "amber" | "sky" | "violet";
+  elo?: number;
+  matches?: number;
+  wins?: number;
+  winRate?: number;
+  total?: number;
+  singles?: number;
+  doubles?: number;
+}) {
+  const toneClasses = {
+    amber:
+      "border-amber-400/25 bg-gradient-to-br from-amber-400/10 via-[#0f0f0f] to-[#0f0f0f] text-amber-200",
+    sky: "border-sky-400/25 bg-gradient-to-br from-sky-400/10 via-[#0f0f0f] to-[#0f0f0f] text-sky-200",
+    violet:
+      "border-violet-400/25 bg-gradient-to-br from-violet-400/10 via-[#0f0f0f] to-[#0f0f0f] text-violet-200",
+  } as const;
+
+  return (
+    <section
+      className={`flex h-full flex-col rounded-[1.5rem] border p-3 shadow-[0_0_0_1px_rgba(255,255,255,0.03)] ${toneClasses[tone]}`}
+    >
+      <div className="flex items-center gap-3">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-black/25">
+          <Icon aria-hidden="true" className="size-4" />
+        </span>
+        <h2 className="text-xs font-semibold text-white/90">{title}</h2>
+      </div>
+
+      <dl className="mt-2">
+        {total !== undefined ? (
+          <>
+            <MatchStatRow label="Total matches" value={total} prominent />
+            <MatchStatRow label="Single" value={singles ?? 0} />
+            <MatchStatRow label="Double" value={doubles ?? 0} />
+          </>
+        ) : (
+          <>
+            <MatchStatRow label="Elo" value={elo ?? 0} prominent />
+            <MatchStatRow label="Matches" value={matches ?? 0} />
+            <MatchStatRow label="Wins" value={wins ?? 0} />
+            <MatchStatRow
+              label="Win rate"
+              value={`${(winRate ?? 0).toFixed(0)}%`}
+            />
+          </>
+        )}
+      </dl>
+    </section>
+  );
+}
+
+function MatchStatRow({
+  label,
+  value,
+  prominent = false,
+}: {
+  label: string;
+  value: string | number;
+  prominent?: boolean;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-3 border-b border-white/10 py-1.5 last:border-0">
+      <dt className="text-xs text-white/55">{label}</dt>
+      <dd
+        className={
+          prominent
+            ? "text-lg font-semibold text-white"
+            : "text-sm font-medium text-white/90"
+        }
+      >
+        {value}
+      </dd>
+    </div>
   );
 }
 
