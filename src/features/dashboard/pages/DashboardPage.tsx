@@ -166,21 +166,17 @@ export function DashboardPage() {
 
   return (
     <>
-      {/* Profile and overview */}
+      {/* Player profile */}
       <div className="mb-2 rounded-[1.5rem] border border-violet-400/25 bg-[radial-gradient(ellipse_at_12%_0%,rgba(167,139,250,0.12),transparent_46%),linear-gradient(135deg,#171717_0%,#0f0f0f_62%)] p-3 shadow-[0_0_0_1px_rgba(255,255,255,0.03),0_12px_32px_rgba(0,0,0,0.18)]">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-medium tracking-[0.16em] text-violet-100/60 uppercase">
-              Overview
-            </p>
-
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-white">
-              {username || "—"}
+            <h1 className="mt-2 text-[1.75rem] leading-9 font-bold tracking-tight text-white">
+              👋 Welcome {username || "—"}
             </h1>
 
             <dl
               aria-label="Player insights"
-              className="mt-2 grid grid-cols-4 border-y border-white/10 [&>div+div]:border-l [&>div+div]:border-white/10"
+              className="mt-5 grid grid-cols-4 border-y border-white/10 [&>div+div]:border-l [&>div+div]:border-white/10"
             >
               <InsightRow
                 label="Single win streak"

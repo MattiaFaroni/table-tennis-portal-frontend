@@ -1,9 +1,9 @@
 import {
-  BarChart3,
   Crown,
+  LayoutDashboard,
   LogOut,
   Menu,
-  Settings2,
+  SlidersVertical,
   Swords,
   Trophy,
   Users,
@@ -33,27 +33,27 @@ const navItems: NavItem[] = [
   {
     label: "Dashboard",
     path: "/dashboard",
-    icon: <BarChart3 className="h-4 w-4" />,
+    icon: <LayoutDashboard className="h-4 w-4 text-white/65" />,
   },
   {
     label: "Matches",
     path: "/matches",
-    icon: <Swords className="h-4 w-4" />,
+    icon: <Swords className="h-4 w-4 text-white/65" />,
   },
   {
     label: "Rankings",
     path: "/rankings",
-    icon: <Crown className="h-4 w-4" />,
+    icon: <Crown className="h-4 w-4 text-white/65" />,
   },
   {
     label: "Users",
     path: "/users",
-    icon: <Users className="h-4 w-4" />,
+    icon: <Users className="h-4 w-4 text-white/65" />,
   },
   {
     label: "Manage",
     path: "/manage",
-    icon: <Settings2 className="h-4 w-4" />,
+    icon: <SlidersVertical className="h-4 w-4 text-white/65" />,
     adminOnly: true,
   },
 ];
@@ -76,13 +76,11 @@ export function TopNav() {
   };
 
   return (
-    <header className="mb-4 rounded-[1.5rem] border border-white/10 bg-[#0f0f0f] px-4 py-3 shadow-[0_0_0_1px_rgba(255,255,255,0.03)]">
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="relative flex h-11 w-11 items-center justify-center rounded-2xl border border-white/10 bg-white shadow-[0_10px_24px_rgba(0,0,0,0.22)]">
-            <div className="absolute inset-[3px] rounded-[0.9rem] bg-gradient-to-br from-black/5 via-transparent to-black/10" />
-
-            <Trophy className="relative z-10 h-5 w-5 text-black" />
+    <header className="mb-4 rounded-[1.5rem] border border-white/10 bg-[#181818] px-4 py-3 shadow-[0_8px_24px_rgba(0,0,0,0.2)]">
+      <div className="relative z-10 flex items-center justify-between gap-4">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="group relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-[#202020] shadow-[0_8px_20px_rgba(0,0,0,0.25)]">
+            <Trophy className="h-5 w-5 text-orange-400 transition-[filter] duration-300 group-hover:drop-shadow-[0_0_8px_rgba(251,146,60,0.9)]" />
           </div>
 
           <div className="min-w-0">
@@ -90,7 +88,7 @@ export function TopNav() {
               Table Tennis Portal
             </p>
 
-            <p className="text-xs text-white/45">
+            <p className="hidden text-xs text-white/45 sm:block">
               Track matches, ratings and performance
             </p>
           </div>
@@ -99,15 +97,15 @@ export function TopNav() {
         <nav className="flex items-center gap-2">
           <DropdownMenu>
             <DropdownMenuTrigger
-              className="flex items-center gap-2 rounded-full px-3 py-2 text-xs text-white/70 transition hover:bg-white/5 hover:text-white lg:hidden"
+              className="group flex items-center gap-2 rounded-full px-3 py-2 text-xs text-white/70 transition hover:bg-white/5 hover:text-white lg:hidden"
               aria-label="Open navigation menu"
             >
-              <Menu className="h-4 w-4" />
+              <Menu className="h-4 w-4 text-white/65" />
               Menu
             </DropdownMenuTrigger>
             <DropdownMenuContent
               align="end"
-              className="border border-white/10 bg-[#0f0f0f] text-white"
+              className="border border-white/10 bg-[#141414] text-white"
             >
               {visibleNavItems.map((item) => {
                 const isActive = location.pathname.startsWith(item.path);
@@ -117,8 +115,8 @@ export function TopNav() {
                     key={`${item.label}-${item.path}`}
                     onSelect={() => navigate(item.path)}
                     className={cn(
-                      "cursor-pointer text-white/70 focus:bg-white/10 focus:text-white",
-                      isActive && "bg-white/10 text-white"
+                      "group cursor-pointer text-white/65 focus:bg-white/[0.035] focus:text-white",
+                      isActive && "bg-white/[0.06] text-white"
                     )}
                   >
                     {item.icon}
@@ -138,10 +136,10 @@ export function TopNav() {
                 type="button"
                 onClick={() => navigate(item.path)}
                 className={cn(
-                  "hidden items-center gap-2 rounded-full px-4 py-2 text-xs transition lg:flex",
+                  "group hidden items-center gap-2 rounded-full px-4 py-2 text-xs transition lg:flex",
                   isActive
-                    ? "bg-white text-black"
-                    : "bg-transparent text-white/70 hover:bg-white/5 hover:text-white"
+                    ? "border border-white/[0.04] bg-white/[0.06] text-white"
+                    : "border border-transparent bg-transparent text-white/65 hover:bg-white/[0.025] hover:text-white"
                 )}
               >
                 {item.icon}
@@ -154,10 +152,10 @@ export function TopNav() {
             type="button"
             onClick={handleLogout}
             disabled={logoutMutation.isPending}
-            className="rounded-full p-2 text-white/70 transition hover:bg-white/5 hover:text-white disabled:opacity-50"
+            className="group rounded-full p-2 text-white/70 transition hover:bg-white/[0.025] hover:text-white disabled:opacity-50"
             aria-label="Logout"
           >
-            <LogOut className="h-4 w-4" />
+            <LogOut className="h-4 w-4 text-white/65" />
           </button>
         </nav>
       </div>
