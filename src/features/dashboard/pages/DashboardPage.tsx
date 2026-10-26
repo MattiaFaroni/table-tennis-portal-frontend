@@ -1,5 +1,4 @@
 import { uploadAvatar } from "@/api/users.api";
-import { cn } from "@/lib/utils";
 import { RatingPanel } from "../components/RatingPanel";
 import { UserAvatar } from "../components/UserAvatar";
 import { useMyProfile } from "../hooks/useMyProfile";
@@ -168,41 +167,46 @@ export function DashboardPage() {
   return (
     <>
       {/* Profile and overview */}
-      <div className="mb-2 rounded-[1.5rem] border border-white/10 bg-[#0f0f0f] p-3 shadow-[0_0_0_1px_rgba(255,255,255,0.03)]">
+      <div className="mb-2 rounded-[1.5rem] border border-violet-400/25 bg-[radial-gradient(ellipse_at_12%_0%,rgba(167,139,250,0.12),transparent_46%),linear-gradient(135deg,#171717_0%,#0f0f0f_62%)] p-3 shadow-[0_0_0_1px_rgba(255,255,255,0.03),0_12px_32px_rgba(0,0,0,0.18)]">
         <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="text-xs text-white/40">Overview</p>
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-medium tracking-[0.16em] text-violet-100/60 uppercase">
+              Overview
+            </p>
 
-            <h1 className="mt-1 text-2xl font-semibold text-white">
+            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-white">
               {username || "—"}
             </h1>
 
-            <div className="mt-2 flex flex-wrap gap-2">
-              <InsightBadge
+            <dl
+              aria-label="Player insights"
+              className="mt-2 grid grid-cols-4 border-y border-white/10 [&>div+div]:border-l [&>div+div]:border-white/10"
+            >
+              <InsightRow
                 label="Single win streak"
                 value={getStreakValue(singleStreak)}
                 icon={getStreakIcon(singleStreak)}
                 tone={getStreakTone(singleStreak)}
               />
-              <InsightBadge
+              <InsightRow
                 label="Single weekly Elo"
                 value={singleWeeklyEloLabel}
                 icon={getWeeklyEloIcon(singleWeeklyElo)}
                 tone={getWeeklyEloTone(singleWeeklyElo)}
               />
-              <InsightBadge
+              <InsightRow
                 label="Double win streak"
                 value={getStreakValue(doubleStreak)}
                 icon={getStreakIcon(doubleStreak)}
                 tone={getStreakTone(doubleStreak)}
               />
-              <InsightBadge
+              <InsightRow
                 label="Double weekly Elo"
                 value={doubleWeeklyEloLabel}
                 icon={getWeeklyEloIcon(doubleWeeklyElo)}
                 tone={getWeeklyEloTone(doubleWeeklyElo)}
               />
-            </div>
+            </dl>
           </div>
 
           <UserAvatar
@@ -447,7 +451,7 @@ function getStreak(points: RatingPoint[]) {
 
 type BadgeTone = "win" | "loss" | "positive" | "negative" | "neutral";
 
-function InsightBadge({
+function InsightRow({
   label,
   value,
   icon: Icon,
@@ -459,30 +463,25 @@ function InsightBadge({
   tone: BadgeTone;
 }) {
   const toneClasses: Record<BadgeTone, string> = {
-    win: "border-amber-300/20 bg-gradient-to-br from-amber-400/20 to-orange-500/10 text-amber-100",
-    loss: "border-rose-300/20 bg-gradient-to-br from-rose-500/20 to-red-500/10 text-rose-100",
-    positive:
-      "border-emerald-300/20 bg-gradient-to-br from-emerald-400/20 to-teal-500/10 text-emerald-100",
-    negative:
-      "border-rose-300/20 bg-gradient-to-br from-rose-500/20 to-red-500/10 text-rose-100",
-    neutral: "border-white/10 bg-white/[0.04] text-white/70",
+    win: "text-amber-200",
+    loss: "text-rose-200",
+    positive: "text-emerald-200",
+    negative: "text-rose-200",
+    neutral: "text-white/70",
   };
 
   return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-2 rounded-xl border px-3 py-2 shadow-sm",
-        toneClasses[tone]
-      )}
-    >
-      <Icon aria-hidden="true" className="size-4 shrink-0" />
-      <span className="flex flex-col leading-tight">
-        <span className="text-[10px] font-medium tracking-wide uppercase opacity-70">
-          {label}
-        </span>
-        <span className="mt-0.5 text-xs font-semibold">{value}</span>
-      </span>
-    </span>
+    <div className="min-w-0 px-1.5 py-1.5 sm:px-3">
+      <dt className="text-[9px] leading-3 font-medium tracking-wide break-words text-white/55 uppercase">
+        {label}
+      </dt>
+      <dd
+        className={`mt-1 flex min-w-0 items-center gap-1 text-xs leading-4 font-semibold tabular-nums ${toneClasses[tone]}`}
+      >
+        <Icon aria-hidden="true" className="size-3 shrink-0" />
+        <span className="min-w-0 break-words">{value}</span>
+      </dd>
+    </div>
   );
 }
 

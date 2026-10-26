@@ -109,9 +109,6 @@ export function RatingPanel({
           />
           {title}
         </h2>
-        <span className="text-[9px] font-medium tracking-[0.12em] text-white/35 uppercase">
-          Elo
-        </span>
       </div>
 
       <div className="mt-2 p-4">
