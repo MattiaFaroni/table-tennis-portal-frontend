@@ -1,9 +1,19 @@
 import { useEffect, useState } from "react";
-import { X, ZoomIn } from "lucide-react";
+import {
+  Flame,
+  CalendarDays,
+  Minus,
+  TrendingDown,
+  TrendingUp,
+  UserRound,
+  Users,
+  X,
+  ZoomIn,
+  type LucideIcon,
+} from "lucide-react";
 import type { components } from "@/api/schema";
 import { getAvatar } from "@/lib/avatar";
 import { cn } from "@/lib/utils";
-import { MetricCard } from "@/features/dashboard/components/MetricCard";
 import { RatingPanel } from "@/features/dashboard/components/RatingPanel";
 import { UserAvatar } from "@/features/dashboard/components/UserAvatar";
 
@@ -14,9 +24,23 @@ import {
 
 type UserProfile = components["schemas"]["UserProfileResponse"];
 type RatingChart = components["schemas"]["RatingChartResponse"];
-
 type StreakType = "WIN" | "LOSS" | "NONE";
 type ViewMode = "SINGLE" | "DOUBLE";
+
+function formatMatchDate(playedAt?: string) {
+  if (!playedAt) {
+    return "Date unavailable";
+  }
+
+  const date = new Date(playedAt);
+  return Number.isNaN(date.getTime())
+    ? "Date unavailable"
+    : date.toLocaleString(undefined, {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      });
+}
 
 interface UserProfileCardProps {
   user: UserProfile;
@@ -47,10 +71,7 @@ export function UserProfileCard({
     };
 
     window.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-    };
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isAvatarOpen]);
 
   const singleElo = user.singleElo ?? 0;
@@ -140,20 +161,8 @@ export function UserProfileCard({
   const singleWeeklyElo = getWeeklyElo(singleRawPoints, singleWeeklyPoints);
   const doubleWeeklyElo = getWeeklyElo(doubleRawPoints, doubleWeeklyPoints);
 
-  const singleWeeklyEloLabel = getWeeklyEloLabel(singleWeeklyElo);
-  const doubleWeeklyEloLabel = getWeeklyEloLabel(doubleWeeklyElo);
-
-  const singleWeeklyEloBgClass = getWeeklyEloBackgroundClass(singleWeeklyElo);
-  const doubleWeeklyEloBgClass = getWeeklyEloBackgroundClass(doubleWeeklyElo);
-
-  const singleWeeklyEloTextClass = getWeeklyEloTextClass(singleWeeklyElo);
-  const doubleWeeklyEloTextClass = getWeeklyEloTextClass(doubleWeeklyElo);
-
   const singleStreak = getStreak(singleRawPoints);
   const doubleStreak = getStreak(doubleRawPoints);
-
-  const singleStreakLabel = getStreakLabel("Single", singleStreak);
-  const doubleStreakLabel = getStreakLabel("Double", doubleStreak);
 
   const singleLowest =
     singleRawPoints.length > 0
@@ -168,132 +177,255 @@ export function UserProfileCard({
   const currentPeak = viewMode === "SINGLE" ? singlePeak : doublePeak;
   const currentLowest = viewMode === "SINGLE" ? singleLowest : doubleLowest;
   const currentPoints = viewMode === "SINGLE" ? singlePoints : doublePoints;
-  const currentWins = viewMode === "SINGLE" ? singleWins : doubleWins;
-  const currentLosses = viewMode === "SINGLE" ? singleLosses : doubleLosses;
-  const currentWinRate = viewMode === "SINGLE" ? singleWinRate : doubleWinRate;
-  const currentStreakLabel =
-    viewMode === "SINGLE" ? singleStreakLabel : doubleStreakLabel;
-  const currentWeeklyEloLabel =
-    viewMode === "SINGLE" ? singleWeeklyEloLabel : doubleWeeklyEloLabel;
-  const currentWeeklyEloBgClass =
-    viewMode === "SINGLE" ? singleWeeklyEloBgClass : doubleWeeklyEloBgClass;
-  const currentWeeklyEloTextClass =
-    viewMode === "SINGLE" ? singleWeeklyEloTextClass : doubleWeeklyEloTextClass;
-  const currentTotalMatches =
-    viewMode === "SINGLE" ? totalSingleMatches : totalDoubleMatches;
+  const currentStreak = viewMode === "SINGLE" ? singleStreak : doubleStreak;
+  const currentWeeklyElo =
+    viewMode === "SINGLE" ? singleWeeklyElo : doubleWeeklyElo;
+  const currentLastMatch =
+    viewMode === "SINGLE" ? user.lastSingleMatch : user.lastDoubleMatch;
   const hasRatingData =
     viewMode === "SINGLE" ? hasSingleRatingData : hasDoubleRatingData;
 
   return (
     <>
       <div className="flex h-full max-h-screen flex-col overflow-hidden rounded-[1.5rem] border border-white/10 bg-[#0f0f0f] p-5 shadow-[0_0_0_1px_rgba(255,255,255,0.03)]">
-        <div className="grid flex-1 gap-4 overflow-hidden lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
-          <div className="flex flex-col gap-4 overflow-hidden">
-            <div className="flex items-start justify-between gap-4">
-              <div className="min-w-0">
-                <p className="text-xs text-white/40">Profile</p>
-
-                <h1 className="mt-1 truncate text-3xl font-semibold text-white">
-                  {username || "—"}
-                </h1>
-
-                <p className="mt-1 text-[10px] tracking-[0.12em] text-white/50 uppercase">
-                  {user.role ?? "USER"}
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => avatar && setIsAvatarOpen(true)}
-                disabled={!avatar}
-                className="group relative h-24 w-24 shrink-0 rounded-full disabled:cursor-default"
-                aria-label={`Open avatar of ${username}`}
-              >
-                <div className="h-24 w-24 [&_img]:h-24 [&_img]:w-24 [&_svg]:h-24 [&_svg]:w-24 [&>div]:h-24 [&>div]:w-24">
-                  <UserAvatar
-                    username={username || "user"}
-                    avatar={avatar}
-                    size="xl"
-                  />
+        <div className="grid min-h-0 flex-1 gap-4 overflow-hidden lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+          <div className="flex min-h-0 flex-col overflow-hidden">
+            <section className="flex h-fit shrink-0 flex-col overflow-hidden rounded-[1.5rem] border border-violet-400/25 bg-[radial-gradient(ellipse_at_12%_0%,rgba(167,139,250,0.12),transparent_46%),linear-gradient(135deg,#171717_0%,#0f0f0f_62%)] p-3 shadow-[0_0_0_1px_rgba(255,255,255,0.03),0_12px_32px_rgba(0,0,0,0.18)]">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0 flex-1">
+                  <h1 className="flex min-w-0 items-center gap-1.5 text-left text-xl font-bold tracking-tight text-white">
+                    <span aria-hidden="true" className="shrink-0 text-base">
+                      🏓
+                    </span>
+                    <span className="truncate">{username || "—"}</span>
+                  </h1>
+                  <div
+                    className="relative mt-3 inline-grid w-fit grid-cols-2 items-center gap-1 rounded-full border border-white/10 bg-white/5 p-1"
+                    aria-label="Match type"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        "pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full border transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                        viewMode === "SINGLE"
+                          ? "translate-x-0 border-amber-400/40 bg-[linear-gradient(145deg,rgba(251,191,36,0.18),#0f0f0f_85%)] shadow-[0_0_14px_rgba(251,191,36,0.18)]"
+                          : "translate-x-full border-sky-400/40 bg-[linear-gradient(145deg,rgba(56,189,248,0.18),#0f0f0f_85%)] shadow-[0_0_14px_rgba(56,189,248,0.18)]"
+                      )}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setViewMode("SINGLE")}
+                      aria-pressed={viewMode === "SINGLE"}
+                      className={cn(
+                        "relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors duration-300 ease-in-out",
+                        viewMode === "SINGLE"
+                          ? "text-amber-400"
+                          : "text-white/60 hover:text-white"
+                      )}
+                    >
+                      <UserRound aria-hidden="true" className="size-3.5" />
+                      Single
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setViewMode("DOUBLE")}
+                      aria-pressed={viewMode === "DOUBLE"}
+                      className={cn(
+                        "relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors duration-300 ease-in-out",
+                        viewMode === "DOUBLE"
+                          ? "text-sky-400"
+                          : "text-white/60 hover:text-white"
+                      )}
+                    >
+                      <Users aria-hidden="true" className="size-3.5" />
+                      Double
+                    </button>
+                  </div>
                 </div>
 
-                {avatar && (
-                  <span className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-full bg-black/0 text-white opacity-0 transition group-hover:bg-black/35 group-hover:opacity-100">
-                    <ZoomIn className="h-6 w-6" />
-                  </span>
+                {avatar ? (
+                  <button
+                    type="button"
+                    onClick={() => setIsAvatarOpen(true)}
+                    className="group relative rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet-300"
+                    aria-label={`View ${username}'s avatar larger`}
+                  >
+                    <UserAvatar
+                      username={username || "user"}
+                      avatar={avatar}
+                      size="xl"
+                      shape="rounded"
+                      framed
+                    />
+                    <span className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-xl bg-black/0 text-white opacity-0 transition group-hover:bg-black/35 group-hover:opacity-100 group-focus-visible:bg-black/35 group-focus-visible:opacity-100">
+                      <ZoomIn aria-hidden="true" className="size-5" />
+                    </span>
+                  </button>
+                ) : (
+                  <UserAvatar
+                    username={username || "user"}
+                    size="xl"
+                    shape="rounded"
+                    framed
+                  />
                 )}
-              </button>
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              <span className="rounded-full bg-white/8 px-3 py-1 text-xs text-white/70">
-                {currentStreakLabel}
-              </span>
-
-              <span
-                className={cn(
-                  "rounded-full px-3 py-1 text-xs",
-                  currentWeeklyEloBgClass,
-                  currentWeeklyEloTextClass
-                )}
-              >
-                Weekly Elo: {currentWeeklyEloLabel}
-              </span>
-            </div>
-
-            <div className="inline-flex w-fit items-center gap-2 rounded-full border border-white/10 bg-white/5 p-1">
-              <button
-                type="button"
-                onClick={() => setViewMode("SINGLE")}
-                className={cn(
-                  "rounded-full px-4 py-2 text-xs transition",
-                  viewMode === "SINGLE"
-                    ? "bg-white text-black"
-                    : "text-white/70 hover:text-white"
-                )}
-              >
-                Single
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setViewMode("DOUBLE")}
-                className={cn(
-                  "rounded-full px-4 py-2 text-xs transition",
-                  viewMode === "DOUBLE"
-                    ? "bg-white text-black"
-                    : "text-white/70 hover:text-white"
-                )}
-              >
-                Double
-              </button>
-            </div>
-
-            <div className="flex flex-1 flex-col gap-3">
-              <MetricCard
-                title="Total matches"
-                value={currentTotalMatches}
-                footer={
-                  viewMode === "SINGLE"
-                    ? `${totalSingleMatches} S`
-                    : `${totalDoubleMatches} D`
-                }
-              />
-
-              <div className="grid grid-cols-2 gap-3">
-                <MetricCard
-                  title="Wins"
-                  value={currentWins}
-                  footer={`${currentWinRate.toFixed(0)}% win rate`}
-                />
-
-                <MetricCard
-                  title="Losses"
-                  value={currentLosses}
-                  footer={`${(100 - currentWinRate).toFixed(0)}% loss rate`}
-                />
               </div>
-            </div>
+
+              <dl
+                aria-label="Player insights"
+                className="mt-3 grid grid-cols-2 border-y border-white/10 [&>div:nth-child(even)]:border-l [&>div:nth-child(even)]:border-white/10"
+              >
+                <InsightRow
+                  label="Win streak"
+                  value={getStreakValue(currentStreak)}
+                  icon={getStreakIcon(currentStreak)}
+                  tone={getStreakTone(currentStreak)}
+                />
+                <InsightRow
+                  label="Weekly Elo"
+                  value={getWeeklyEloLabel(currentWeeklyElo)}
+                  icon={getWeeklyEloIcon(currentWeeklyElo)}
+                  tone={getWeeklyEloTone(currentWeeklyElo)}
+                />
+              </dl>
+
+              <section aria-label="Last match" className="mt-3 shrink-0">
+                <div className="rounded-xl border border-white/8 bg-black/20 p-2.5">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <CalendarDays
+                        aria-hidden="true"
+                        className="size-4 shrink-0 text-violet-200/75"
+                      />
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-medium text-white/80">
+                          {currentLastMatch
+                            ? formatMatchDate(currentLastMatch.playedAt)
+                            : "No matches yet"}
+                        </p>
+                      </div>
+                    </div>
+                    {currentLastMatch && (
+                      <span
+                        className={cn(
+                          "shrink-0 rounded-full px-2 py-1 text-[10px] font-semibold",
+                          currentLastMatch.userWon === true
+                            ? "bg-emerald-400/10 text-emerald-200"
+                            : currentLastMatch.userWon === false
+                              ? "bg-rose-400/10 text-rose-200"
+                              : "bg-white/5 text-white/60"
+                        )}
+                      >
+                        {currentLastMatch.userWon === true
+                          ? "Won"
+                          : currentLastMatch.userWon === false
+                            ? "Lost"
+                            : "Played"}
+                      </span>
+                    )}
+                  </div>
+
+                  {currentLastMatch && (
+                    <div className="grid grid-cols-2 gap-2 pt-2">
+                      {currentLastMatch.teammates &&
+                        currentLastMatch.teammates.length > 0 && (
+                          <div className="min-w-0 rounded-lg bg-white/[0.03] px-2 py-1.5">
+                            <p className="text-[9px] leading-3 font-medium tracking-wide text-white/40 uppercase">
+                              Teammate
+                            </p>
+                            <p className="mt-0.5 text-xs font-medium break-words text-white/80">
+                              {currentLastMatch.teammates.join(", ")}
+                            </p>
+                          </div>
+                        )}
+                      {currentLastMatch.opponents &&
+                        currentLastMatch.opponents.length > 0 && (
+                          <div
+                            className={cn(
+                              "min-w-0 rounded-lg bg-white/[0.03] px-2 py-1.5",
+                              !currentLastMatch.teammates?.length &&
+                                "col-span-2"
+                            )}
+                          >
+                            <p className="text-[9px] leading-3 font-medium tracking-wide text-white/40 uppercase">
+                              Opponents
+                            </p>
+                            <p className="mt-0.5 text-xs font-medium break-words text-white/80">
+                              {currentLastMatch.opponents.join(", ")}
+                            </p>
+                          </div>
+                        )}
+                    </div>
+                  )}
+
+                  {currentLastMatch?.ratingDelta !== undefined && (
+                    <div className="mt-2 flex items-center justify-end">
+                      <span
+                        className={cn(
+                          "text-[10px] font-semibold tabular-nums",
+                          currentLastMatch.ratingDelta > 0
+                            ? "text-emerald-200"
+                            : currentLastMatch.ratingDelta < 0
+                              ? "text-rose-200"
+                              : "text-white/50"
+                        )}
+                      >
+                        {currentLastMatch.ratingDelta > 0 ? "+" : ""}
+                        {currentLastMatch.ratingDelta} Elo
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </section>
+
+              <section
+                aria-label="Match statistics"
+                className="mt-3 border-t border-white/10 pt-2.5"
+              >
+                <dl className="grid grid-cols-3 divide-x divide-white/10">
+                  <div className="min-w-0 px-2 first:pl-0">
+                    <dt className="truncate text-[10px] font-medium text-white/55">
+                      Matches
+                    </dt>
+                    <dd className="mt-1 text-lg leading-5 font-semibold text-white tabular-nums">
+                      {viewMode === "SINGLE"
+                        ? totalSingleMatches
+                        : totalDoubleMatches}
+                    </dd>
+                  </div>
+                  <div className="min-w-0 px-2">
+                    <dt className="truncate text-[10px] font-medium text-emerald-200/75">
+                      Wins
+                    </dt>
+                    <dd className="mt-1 text-lg leading-5 font-semibold text-emerald-200 tabular-nums">
+                      {viewMode === "SINGLE" ? singleWins : doubleWins}
+                    </dd>
+                    <p className="mt-1 truncate text-[10px] text-white/45">
+                      {(viewMode === "SINGLE"
+                        ? singleWinRate
+                        : doubleWinRate
+                      ).toFixed(0)}
+                      % win rate
+                    </p>
+                  </div>
+                  <div className="min-w-0 px-2 last:pr-0">
+                    <dt className="truncate text-[10px] font-medium text-rose-200/75">
+                      Losses
+                    </dt>
+                    <dd className="mt-1 text-lg leading-5 font-semibold text-rose-200 tabular-nums">
+                      {viewMode === "SINGLE" ? singleLosses : doubleLosses}
+                    </dd>
+                    <p className="mt-1 truncate text-[10px] text-white/45">
+                      {(
+                        100 -
+                        (viewMode === "SINGLE" ? singleWinRate : doubleWinRate)
+                      ).toFixed(0)}
+                      % loss rate
+                    </p>
+                  </div>
+                </dl>
+              </section>
+            </section>
           </div>
 
           <div className="flex min-h-0 flex-col overflow-hidden">
@@ -307,7 +439,6 @@ export function UserProfileCard({
                 points={currentPoints}
               />
             </div>
-
             {!hasRatingData && (
               <p className="mt-2 text-xs text-white/35">
                 No rating data available yet.
@@ -334,20 +465,99 @@ export function UserProfileCard({
               alt={`${username} avatar enlarged`}
               className="max-h-[85vh] max-w-[90vw] rounded-2xl border border-white/15 object-contain shadow-2xl"
             />
-
             <button
               type="button"
               onClick={() => setIsAvatarOpen(false)}
-              className="absolute -top-2 -right-2 flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-[#151515] text-white/75 transition hover:bg-white/10 hover:text-white"
+              className="absolute -top-2 -right-2 flex size-8 items-center justify-center rounded-full border border-white/15 bg-[#151515] text-white/75 transition hover:bg-white/10 hover:text-white"
               aria-label="Close avatar preview"
             >
-              <X className="h-3 w-3" />
+              <X className="size-4" />
             </button>
           </div>
         </div>
       )}
     </>
   );
+}
+
+type InsightTone = "win" | "loss" | "positive" | "negative" | "neutral";
+
+function InsightRow({
+  label,
+  value,
+  icon: Icon,
+  tone,
+}: {
+  label: string;
+  value: string;
+  icon: LucideIcon;
+  tone: InsightTone;
+}) {
+  const toneClasses: Record<InsightTone, string> = {
+    win: "text-amber-200",
+    loss: "text-rose-200",
+    positive: "text-emerald-200",
+    negative: "text-rose-200",
+    neutral: "text-white/70",
+  };
+
+  return (
+    <div className="min-w-0 px-1.5 py-1.5 sm:px-3">
+      <dt className="text-[9px] leading-3 font-medium tracking-wide break-words text-white/55 uppercase">
+        {label}
+      </dt>
+      <dd
+        className={`mt-1 flex min-w-0 items-center gap-1 text-xs leading-4 font-semibold tabular-nums ${toneClasses[tone]}`}
+      >
+        <Icon aria-hidden="true" className="size-3 shrink-0" />
+        <span className="min-w-0 break-words">{value}</span>
+      </dd>
+    </div>
+  );
+}
+
+function getStreakValue(streak: { type: StreakType; count: number }) {
+  if (streak.type === "NONE") {
+    return "No streak";
+  }
+
+  const resultLabel = streak.type === "WIN" ? "win" : "loss";
+  return `${streak.count} ${resultLabel}${streak.count === 1 ? "" : "s"}`;
+}
+
+function getStreakIcon(streak: { type: StreakType; count: number }) {
+  if (streak.type === "WIN") {
+    return Flame;
+  }
+
+  return streak.type === "LOSS" ? TrendingDown : Minus;
+}
+
+function getStreakTone(streak: {
+  type: StreakType;
+  count: number;
+}): InsightTone {
+  if (streak.type === "WIN") {
+    return "win";
+  }
+
+  return streak.type === "LOSS" ? "loss" : "neutral";
+}
+
+function getWeeklyEloIcon(weeklyElo: number) {
+  if (weeklyElo > 0) {
+    return TrendingUp;
+  }
+
+  return weeklyElo < 0 ? TrendingDown : Minus;
+}
+
+function getWeeklyEloTone(weeklyElo: number): InsightTone {
+  if (weeklyElo > 0) {
+    return "positive";
+  }
+
+  return weeklyElo < 0 ? "negative" : "neutral";
 }
 
 function getDeltaForMatch(allPoints: RatingPoint[], point: RatingPoint) {
@@ -393,30 +603,6 @@ function getWeeklyEloLabel(weeklyElo: number) {
   return weeklyElo > 0 ? `+${weeklyElo}` : `${weeklyElo}`;
 }
 
-function getWeeklyEloBackgroundClass(weeklyElo: number) {
-  if (weeklyElo <= -50) {
-    return "bg-rose-600/90";
-  }
-
-  if (weeklyElo < 0) {
-    return "bg-rose-500/70";
-  }
-
-  if (weeklyElo === 0) {
-    return "bg-white/8";
-  }
-
-  if (weeklyElo < 50) {
-    return "bg-emerald-500/60";
-  }
-
-  return "bg-emerald-600/90";
-}
-
-function getWeeklyEloTextClass(weeklyElo: number) {
-  return weeklyElo === 0 ? "text-white/70" : "text-white";
-}
-
 function getStreak(points: RatingPoint[]) {
   let type: StreakType = "NONE";
   let count = 0;
@@ -451,16 +637,4 @@ function getStreak(points: RatingPoint[]) {
   }
 
   return { type, count };
-}
-
-function getStreakLabel(
-  matchType: "Single" | "Double",
-  streak: { type: StreakType; count: number }
-) {
-  if (streak.type === "NONE") {
-    return `${matchType}: No Streak`;
-  }
-
-  const resultLabel = streak.type === "WIN" ? "Win" : "Loss";
-  return `${matchType} ${resultLabel} Streak: ${streak.count}`;
 }

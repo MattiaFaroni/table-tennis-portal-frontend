@@ -539,6 +539,8 @@ export interface components {
       ratingAfter?: number;
       /** Format: int32 */
       ratingDelta?: number;
+      teammates?: string[];
+      opponents?: string[];
     };
     RecentMatchSummary: {
       /** Format: int64 */
@@ -592,7 +594,8 @@ export interface components {
       singleWinRate?: number;
       /** Format: double */
       doubleWinRate?: number;
-      lastMatch?: components["schemas"]["LastMatchSummary"];
+      lastSingleMatch?: components["schemas"]["LastMatchSummary"];
+      lastDoubleMatch?: components["schemas"]["LastMatchSummary"];
       /** @enum {string} */
       currentStreakType?: "WIN" | "LOSS" | "NONE";
       /** Format: int32 */
