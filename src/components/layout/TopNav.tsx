@@ -33,27 +33,27 @@ const navItems: NavItem[] = [
   {
     label: "Dashboard",
     path: "/dashboard",
-    icon: <LayoutDashboard className="h-4 w-4 text-white/65" />,
+    icon: <LayoutDashboard className="h-4 w-4" />,
   },
   {
     label: "Matches",
     path: "/matches",
-    icon: <Swords className="h-4 w-4 text-white/65" />,
+    icon: <Swords className="h-4 w-4" />,
   },
   {
     label: "Rankings",
     path: "/rankings",
-    icon: <Crown className="h-4 w-4 text-white/65" />,
+    icon: <Crown className="h-4 w-4" />,
   },
   {
     label: "Users",
     path: "/users",
-    icon: <Users className="h-4 w-4 text-white/65" />,
+    icon: <Users className="h-4 w-4" />,
   },
   {
     label: "Manage",
     path: "/manage",
-    icon: <SlidersVertical className="h-4 w-4 text-white/65" />,
+    icon: <SlidersVertical className="h-4 w-4" />,
     adminOnly: true,
   },
 ];
@@ -76,7 +76,7 @@ export function TopNav() {
   };
 
   return (
-    <header className="mb-4 rounded-[1.5rem] border border-white/10 bg-[#181818] px-4 py-3 shadow-[0_8px_24px_rgba(0,0,0,0.2)]">
+    <header className="mb-4 rounded-[1.5rem] border border-white/[0.09] bg-[#111311]/90 px-4 py-3 shadow-[0_24px_80px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.04)] backdrop-blur-xl">
       <div className="relative z-10 flex items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-3">
           <div className="group relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-[#202020] shadow-[0_8px_20px_rgba(0,0,0,0.25)]">
@@ -136,7 +136,7 @@ export function TopNav() {
                 type="button"
                 onClick={() => navigate(item.path)}
                 className={cn(
-                  "group hidden items-center gap-2 rounded-full px-4 py-2 text-xs transition lg:flex",
+                  "group hidden items-center gap-2 rounded-full px-4 py-2 text-xs transition-[background-color,border-color,color] duration-300 ease-in-out lg:flex",
                   isActive
                     ? "border border-white/[0.04] bg-white/[0.06] text-white"
                     : "border border-transparent bg-transparent text-white/65 hover:bg-white/[0.025] hover:text-white"

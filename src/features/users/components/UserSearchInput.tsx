@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, Search, UserRoundSearch } from "lucide-react";
 import type { components } from "@/api/schema";
 import { UserAvatar } from "@/features/dashboard/components/UserAvatar";
@@ -38,7 +38,7 @@ export function UserSearchInput({
   onClearSelection,
   isSearching = false,
 }: UserSearchInputProps) {
-  const userOptions: UserOption[] = users.filter(isUserOption);
+  const userOptions = useMemo(() => users.filter(isUserOption), [users]);
 
   const hasSelectedUser = selectedUserId != null;
   const shouldShowResults = searchQuery.trim().length > 1;
@@ -51,7 +51,7 @@ export function UserSearchInput({
     if (!isSearching) {
       setStableOptions(userOptions);
     }
-  }, [users, isSearching]);
+  }, [userOptions, isSearching]);
 
   useEffect(() => {
     if (previousQueryRef.current !== searchQuery && !searchQuery.trim()) {
@@ -104,7 +104,7 @@ export function UserSearchInput({
           aria-hidden="true"
           className="size-4 shrink-0 text-white/65"
         />
-        <h2 className="text-sm font-semibold text-white">Choose a player</h2>
+        <h2 className="text-xs font-semibold text-white/90">Choose a player</h2>
         <span className="hidden text-xs text-white/40 sm:inline">
           Search by username
         </span>
@@ -126,7 +126,7 @@ export function UserSearchInput({
             onChange={(event) => handleSearchQueryChange(event.target.value)}
             placeholder="Type a username..."
             autoComplete="off"
-            className="min-w-0 flex-1 bg-transparent py-1 text-sm text-white outline-none placeholder:text-white/35"
+            className="min-w-0 flex-1 bg-transparent py-1 text-xs text-white outline-none placeholder:text-white/35"
           />
           {(searchQuery.trim().length > 0 || hasSelectedUser) && (
             <button

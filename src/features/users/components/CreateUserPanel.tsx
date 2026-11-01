@@ -120,10 +120,10 @@ export function CreateUserPanel() {
             </div>
 
             <div className="min-w-0">
-              <p className="text-[10px] font-semibold tracking-[0.16em] text-emerald-200/75 uppercase">
+              <p className="text-[9px] font-semibold tracking-wide text-emerald-200/75 uppercase">
                 Admin tools
               </p>
-              <h2 className="mt-0.5 truncate text-sm font-semibold tracking-tight text-white sm:text-base">
+              <h2 className="mt-0.5 truncate text-xs font-semibold tracking-tight text-white/90">
                 Create a new user
               </h2>
             </div>
@@ -202,7 +202,7 @@ export function CreateUserPanel() {
                     onChange={(event) => setUsername(event.target.value)}
                     placeholder="e.g. alex-smith"
                     autoComplete="username"
-                    className="h-9 w-full rounded-lg border border-white/10 bg-white/[0.04] pr-4 pl-10 text-sm text-white transition placeholder:text-white/25 hover:border-white/15 hover:bg-white/[0.06] focus:border-emerald-300/50 focus:bg-white/[0.06] focus:ring-2 focus:ring-emerald-300/10 focus:outline-none"
+                    className="h-9 w-full rounded-lg border border-white/10 bg-white/[0.04] pr-4 pl-10 text-xs text-white transition placeholder:text-white/25 hover:border-white/15 hover:bg-white/[0.06] focus:border-emerald-300/50 focus:bg-white/[0.06] focus:ring-2 focus:ring-emerald-300/10 focus:outline-none"
                     required
                   />
                 </div>
@@ -230,7 +230,7 @@ export function CreateUserPanel() {
                     }
                     autoComplete="new-password"
                     placeholder="Set an initial password"
-                    className="h-9 w-full rounded-lg border border-white/10 bg-white/[0.04] pr-11 pl-10 text-sm text-white transition placeholder:text-white/25 hover:border-white/15 hover:bg-white/[0.06] focus:border-emerald-300/50 focus:bg-white/[0.06] focus:ring-2 focus:ring-emerald-300/10 focus:outline-none"
+                    className="h-9 w-full rounded-lg border border-white/10 bg-white/[0.04] pr-11 pl-10 text-xs text-white transition placeholder:text-white/25 hover:border-white/15 hover:bg-white/[0.06] focus:border-emerald-300/50 focus:bg-white/[0.06] focus:ring-2 focus:ring-emerald-300/10 focus:outline-none"
                     required
                   />
 
