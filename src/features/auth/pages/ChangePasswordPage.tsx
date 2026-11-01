@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from "react";
 
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
-import { KeyRound, ShieldCheck } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 import { AuthLayout } from "../components/AuthLayout";
 import { AuthLogo } from "../components/AuthLogo";
@@ -12,10 +12,6 @@ import { PasswordField } from "../components/PasswordField";
 import { PrimaryButton } from "../components/PrimaryButton";
 import { useChangePassword } from "../hooks/useChangePassword";
 
-interface LocationState {
-  username?: string;
-}
-
 export function ChangePasswordPage() {
   const [currentPassword, setCurrentPassword] = useState("");
 
@@ -24,9 +20,6 @@ export function ChangePasswordPage() {
   const changePasswordMutation = useChangePassword();
 
   const navigate = useNavigate();
-  const location = useLocation();
-
-  const state = location.state as LocationState | null;
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -58,21 +51,12 @@ export function ChangePasswordPage() {
       <div className="mx-auto flex w-full max-w-md flex-col items-center">
         <AuthLogo />
 
-        <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs tracking-[0.2em] text-white/45 uppercase">
-          <ShieldCheck className="h-3.5 w-3.5" />
-          Secure access
-        </div>
-
         <div className="mt-6 w-full">
           <AuthCard>
-            <div className="mb-6">
+            <div className="mb-7">
               <AuthHeader
                 title="Change password"
-                subtitle={
-                  state?.username
-                    ? `Welcome, ${state.username}. Please update your password to continue.`
-                    : "Please update your password to continue."
-                }
+                subtitle="Please update your password to continue."
               />
             </div>
 
@@ -80,7 +64,7 @@ export function ChangePasswordPage() {
               <PasswordField
                 id="currentPassword"
                 label="Current password"
-                placeholder="Current password"
+                autoComplete="current-password"
                 value={currentPassword}
                 onChange={(event) => setCurrentPassword(event.target.value)}
               />
@@ -88,7 +72,7 @@ export function ChangePasswordPage() {
               <PasswordField
                 id="newPassword"
                 label="New password"
-                placeholder="New password"
+                autoComplete="new-password"
                 value={newPassword}
                 onChange={(event) => setNewPassword(event.target.value)}
               />
@@ -101,16 +85,15 @@ export function ChangePasswordPage() {
 
               <PrimaryButton type="submit" disabled={isLoading}>
                 <span className="inline-flex items-center gap-2">
-                  <KeyRound className="h-4 w-4" />
-
                   {isLoading ? "Updating..." : "Continue"}
+                  {!isLoading && <ArrowRight className="h-4 w-4" />}
                 </span>
               </PrimaryButton>
             </form>
           </AuthCard>
         </div>
 
-        <p className="mt-4 text-center text-xs text-white/35">
+        <p className="mt-5 text-center text-xs leading-5 text-white/35">
           Update your password to continue using the portal securely.
         </p>
       </div>

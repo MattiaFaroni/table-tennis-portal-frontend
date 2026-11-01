@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 
-import { LockKeyhole, ShieldCheck } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 import { AuthLayout } from "../components/AuthLayout";
 import { AuthLogo } from "../components/AuthLogo";
@@ -36,17 +36,12 @@ export function SignInPage() {
       <div className="mx-auto flex w-full max-w-md flex-col items-center">
         <AuthLogo />
 
-        <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs tracking-[0.2em] text-white/45 uppercase">
-          <ShieldCheck className="h-3.5 w-3.5" />
-          Secure access
-        </div>
-
         <div className="mt-6 w-full">
           <AuthCard>
-            <div className="mb-6">
+            <div className="mb-7">
               <AuthHeader
-                title="Sign in"
-                subtitle="Enter your credentials to continue"
+                title="Welcome back"
+                subtitle="Sign in to pick up where your next match begins."
               />
             </div>
 
@@ -54,7 +49,7 @@ export function SignInPage() {
               <TextField
                 id="username"
                 label="Username"
-                placeholder="Username"
+                autoComplete="username"
                 value={username}
                 onChange={(event) => setUsername(event.target.value)}
               />
@@ -62,7 +57,7 @@ export function SignInPage() {
               <PasswordField
                 id="password"
                 label="Password"
-                placeholder="Password"
+                autoComplete="current-password"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
               />
@@ -75,17 +70,16 @@ export function SignInPage() {
 
               <PrimaryButton type="submit" disabled={isLoading}>
                 <span className="inline-flex items-center gap-2">
-                  <LockKeyhole className="h-4 w-4" />
-
                   {isLoading ? "Signing in..." : "Continue"}
+                  {!isLoading && <ArrowRight className="h-4 w-4" />}
                 </span>
               </PrimaryButton>
             </form>
           </AuthCard>
         </div>
 
-        <p className="mt-4 text-center text-xs text-white/35">
-          Access your dashboard to track matches, ratings and performance.
+        <p className="mt-5 text-center text-xs leading-5 text-white/35">
+          Your matches, rankings and progress — all in one place.
         </p>
       </div>
     </AuthLayout>

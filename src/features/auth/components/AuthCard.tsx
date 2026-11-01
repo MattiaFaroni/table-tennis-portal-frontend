@@ -6,7 +6,7 @@ interface AuthCardProps {
 
 export function AuthCard({ children }: AuthCardProps) {
   return (
-    <div className="rounded-[2rem] border border-white/10 bg-[#0f0f0f] p-8 shadow-[0_0_0_1px_rgba(255,255,255,0.03)] backdrop-blur">
+    <div className="rounded-[1.5rem] border border-white/[0.09] bg-[#111311]/90 p-5 shadow-[0_24px_80px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.04)] backdrop-blur-xl">
       {children}
     </div>
   );
