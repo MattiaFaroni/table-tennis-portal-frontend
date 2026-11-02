@@ -11,8 +11,8 @@ export function PasswordField({ label, id, ...props }: PasswordFieldProps) {
   const [showPassword, setShowPassword] = useState(false);
 
   return (
-    <div className="space-y-4">
-      <label htmlFor={id} className="text-xs font-medium text-white/75">
+    <div className="space-y-1">
+      <label htmlFor={id} className="block text-xs font-medium text-white/70">
         {label}
       </label>
 
@@ -21,7 +21,7 @@ export function PasswordField({ label, id, ...props }: PasswordFieldProps) {
           id={id}
           type={showPassword ? "text" : "password"}
           {...props}
-          className="h-12 w-full rounded-xl border border-white/[0.09] bg-white/[0.025] px-4 pr-12 text-xs text-white transition placeholder:text-white/30 focus:border-orange-400/50 focus:bg-white/[0.04] focus:ring-4 focus:ring-orange-400/[0.08] focus:outline-none"
+          className="h-9 w-full rounded-lg border border-white/10 bg-white/[0.04] px-4 pr-12 text-xs text-white transition placeholder:text-white/30 hover:border-white/15 hover:bg-white/[0.06] focus:border-violet-400/50 focus:bg-white/[0.06] focus:ring-2 focus:ring-violet-400/10 focus:outline-none"
         />
 
         <button

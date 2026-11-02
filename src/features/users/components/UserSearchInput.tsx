@@ -126,7 +126,7 @@ export function UserSearchInput({
             onChange={(event) => handleSearchQueryChange(event.target.value)}
             placeholder="Type a username..."
             autoComplete="off"
-            className="min-w-0 flex-1 bg-transparent py-1 text-xs text-white outline-none placeholder:text-white/35"
+            className="h-9 min-w-0 flex-1 bg-transparent text-xs text-white outline-none placeholder:text-white/35"
           />
           {(searchQuery.trim().length > 0 || hasSelectedUser) && (
             <button

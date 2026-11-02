@@ -227,6 +227,14 @@ export function DashboardPage() {
           winRate={singleWinRate}
         />
         <MatchCategoryCard
+          title="General matches"
+          icon={BarChart3}
+          tone="violet"
+          total={totalMatches}
+          singles={totalSingleMatches}
+          doubles={totalDoubleMatches}
+        />
+        <MatchCategoryCard
           title="Double"
           icon={Users}
           tone="sky"
@@ -234,14 +242,6 @@ export function DashboardPage() {
           matches={totalDoubleMatches}
           wins={doubleWins}
           winRate={doubleWinRate}
-        />
-        <MatchCategoryCard
-          title="General matches"
-          icon={BarChart3}
-          tone="violet"
-          total={totalMatches}
-          singles={totalSingleMatches}
-          doubles={totalDoubleMatches}
         />
       </div>
 
