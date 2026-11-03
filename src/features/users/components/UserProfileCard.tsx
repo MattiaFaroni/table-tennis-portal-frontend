@@ -130,9 +130,6 @@ export function UserProfileCard({
   const singlePoints = aggregateRatingPoints(singleRawPoints, 50);
   const doublePoints = aggregateRatingPoints(doubleRawPoints, 50);
 
-  const hasSingleRatingData = singleRawPoints.length > 0;
-  const hasDoubleRatingData = doubleRawPoints.length > 0;
-
   const now = new Date();
   const dayOfWeek = now.getDay();
   const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
@@ -182,15 +179,12 @@ export function UserProfileCard({
     viewMode === "SINGLE" ? singleWeeklyElo : doubleWeeklyElo;
   const currentLastMatch =
     viewMode === "SINGLE" ? user.lastSingleMatch : user.lastDoubleMatch;
-  const hasRatingData =
-    viewMode === "SINGLE" ? hasSingleRatingData : hasDoubleRatingData;
-
   return (
     <>
       <div className="flex h-full max-h-screen flex-col overflow-hidden rounded-[1.5rem] border border-white/10 bg-[#0f0f0f] p-5 shadow-[0_0_0_1px_rgba(255,255,255,0.03)]">
         <div className="grid min-h-0 flex-1 gap-4 overflow-hidden lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
           <div className="flex min-h-0 flex-col overflow-hidden">
-            <section className="flex h-fit shrink-0 flex-col overflow-hidden rounded-[1.5rem] border border-violet-400/25 bg-[radial-gradient(ellipse_at_12%_0%,rgba(167,139,250,0.12),transparent_46%),linear-gradient(135deg,#171717_0%,#0f0f0f_62%)] p-3 shadow-[0_0_0_1px_rgba(255,255,255,0.03),0_12px_32px_rgba(0,0,0,0.18)]">
+            <section className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[1.5rem] border border-violet-400/25 bg-[radial-gradient(ellipse_at_12%_0%,rgba(167,139,250,0.12),transparent_46%),linear-gradient(135deg,#171717_0%,#0f0f0f_62%)] p-3 shadow-[0_0_0_1px_rgba(255,255,255,0.03),0_12px_32px_rgba(0,0,0,0.18)]">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
                   <h1 className="flex min-w-0 items-center gap-1.5 text-left text-xl font-bold tracking-tight text-white">
@@ -289,9 +283,12 @@ export function UserProfileCard({
                 />
               </dl>
 
-              <section aria-label="Last match" className="mt-3 shrink-0">
-                <div className="rounded-xl border border-white/8 bg-black/20 p-2.5">
-                  <div className="flex items-center justify-between gap-3">
+              <section
+                aria-label="Last match"
+                className="mt-3 flex min-h-0 flex-1 flex-col"
+              >
+                <div className="flex h-full flex-col rounded-xl border border-white/8 bg-black/20 p-2.5">
+                  <div className="flex min-h-6 items-center justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-2">
                       <CalendarDays
                         aria-hidden="true"
@@ -333,7 +330,7 @@ export function UserProfileCard({
                             <p className="text-[9px] leading-3 font-medium tracking-wide text-white/40 uppercase">
                               Teammate
                             </p>
-                            <p className="mt-0.5 text-xs font-medium break-words text-white/80">
+                            <p className="mt-0.5 truncate text-xs font-medium text-white/80">
                               {currentLastMatch.teammates.join(", ")}
                             </p>
                           </div>
@@ -350,8 +347,24 @@ export function UserProfileCard({
                             <p className="text-[9px] leading-3 font-medium tracking-wide text-white/40 uppercase">
                               Opponents
                             </p>
-                            <p className="mt-0.5 text-xs font-medium break-words text-white/80">
-                              {currentLastMatch.opponents.join(", ")}
+                            <p className="mt-0.5 min-w-0 truncate text-xs font-medium text-white/80">
+                              {currentLastMatch.opponents.map(
+                                (opponent, index) => (
+                                  <span key={`${opponent}-${index}`}>
+                                    {index > 0 && ", "}
+                                    <span
+                                      className={
+                                        (currentLastMatch.opponents?.length ??
+                                          0) > 1
+                                          ? "inline-block max-w-[calc(50%-0.25rem)] truncate align-bottom"
+                                          : "inline-block max-w-full truncate align-bottom"
+                                      }
+                                    >
+                                      {opponent}
+                                    </span>
+                                  </span>
+                                )
+                              )}
                             </p>
                           </div>
                         )}
@@ -439,11 +452,6 @@ export function UserProfileCard({
                 points={currentPoints}
               />
             </div>
-            {!hasRatingData && (
-              <p className="mt-2 text-xs text-white/35">
-                No rating data available yet.
-              </p>
-            )}
           </div>
         </div>
       </div>
