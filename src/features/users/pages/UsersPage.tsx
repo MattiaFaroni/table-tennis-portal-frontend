@@ -37,7 +37,7 @@ export function UsersPage() {
     <>
       {isAdmin && <CreateUserPanel />}
 
-      <div className="mb-4">
+      <div className="mb-3">
         <UserSearchInput
           users={users}
           selectedUserId={selectedUserId}

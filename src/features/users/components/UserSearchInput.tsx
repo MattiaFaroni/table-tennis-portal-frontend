@@ -98,13 +98,15 @@ export function UserSearchInput({
   };
 
   return (
-    <section className="rounded-2xl border border-violet-400/25 bg-[radial-gradient(ellipse_at_12%_0%,rgba(167,139,250,0.12),transparent_46%),linear-gradient(135deg,#171717_0%,#0f0f0f_62%)] p-3 shadow-[0_0_0_1px_rgba(255,255,255,0.03),0_12px_32px_rgba(0,0,0,0.18)] sm:p-4">
+    <section className="rounded-2xl border border-violet-400/25 bg-[radial-gradient(ellipse_at_12%_0%,rgba(167,139,250,0.12),transparent_46%),linear-gradient(135deg,#171717_0%,#0f0f0f_62%)] p-3.5 shadow-[0_0_0_1px_rgba(255,255,255,0.03),0_12px_32px_rgba(0,0,0,0.18)] sm:p-4">
       <div className="mb-3 flex items-center gap-2">
         <UserRoundSearch
           aria-hidden="true"
           className="size-4 shrink-0 text-white/65"
         />
-        <h2 className="text-xs font-semibold text-white/90">Choose a player</h2>
+        <h2 className="text-sm font-semibold tracking-tight text-white/90">
+          Choose a player
+        </h2>
         <span className="hidden text-xs text-white/40 sm:inline">
           Search by username
         </span>
@@ -117,7 +119,7 @@ export function UserSearchInput({
         <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-black/25 px-3 transition focus-within:border-violet-400/40">
           <Search
             aria-hidden="true"
-            className="size-4 shrink-0 text-white/40"
+            className="size-4 shrink-0 self-center text-white/40"
           />
           <input
             id="user-search"
@@ -126,7 +128,7 @@ export function UserSearchInput({
             onChange={(event) => handleSearchQueryChange(event.target.value)}
             placeholder="Type a username..."
             autoComplete="off"
-            className="h-9 min-w-0 flex-1 bg-transparent text-xs text-white outline-none placeholder:text-white/35"
+            className="h-8 min-w-0 flex-1 bg-transparent text-xs leading-8 text-white outline-none placeholder:text-white/35"
           />
           {(searchQuery.trim().length > 0 || hasSelectedUser) && (
             <button

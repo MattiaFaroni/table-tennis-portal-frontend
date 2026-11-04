@@ -110,7 +110,7 @@ export function CreateUserPanel() {
         </div>
       )}
 
-      <section className="group relative mb-4 overflow-hidden rounded-2xl border border-white/10 bg-[#101112] shadow-[0_12px_36px_rgba(0,0,0,0.2)]">
+      <section className="group relative mb-3 overflow-hidden rounded-2xl border border-white/10 bg-[#101112] shadow-[0_12px_36px_rgba(0,0,0,0.2)]">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(52,211,153,0.12),transparent_48%)]" />
 
         <div className="relative flex flex-col gap-3 p-3.5 sm:flex-row sm:items-center sm:justify-between sm:p-4">
@@ -123,19 +123,19 @@ export function CreateUserPanel() {
               <p className="text-[9px] font-semibold tracking-wide text-emerald-200/75 uppercase">
                 Admin tools
               </p>
-              <h2 className="mt-0.5 truncate text-xs font-semibold tracking-tight text-white/90">
+              <h2 className="mt-0.5 truncate text-sm font-semibold tracking-tight text-white/90">
                 Create a new user
               </h2>
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2 self-end">
+          <div className="flex shrink-0 items-center gap-2 self-end sm:self-center">
             {open && (
               <button
                 type="submit"
                 form="create-user-form"
                 disabled={createUser.isPending}
-                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-emerald-300 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-[#07120d] shadow-[0_6px_20px_rgba(52,211,153,0.12)] transition-colors hover:bg-emerald-200 focus-visible:ring-2 focus-visible:ring-emerald-300/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#101112] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-300 px-3 py-1.5 text-xs font-semibold tracking-wide text-[#07120d] shadow-[0_6px_20px_rgba(52,211,153,0.12)] transition-colors hover:bg-emerald-200 focus-visible:ring-2 focus-visible:ring-emerald-300/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#101112] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {createUser.isPending ? (
                   <>
@@ -155,7 +155,7 @@ export function CreateUserPanel() {
               type="button"
               onClick={handleToggle}
               aria-expanded={open}
-              className={`inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold tracking-wide transition-colors focus-visible:ring-2 focus-visible:ring-emerald-300/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#101112] focus-visible:outline-none ${
+              className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold tracking-wide transition-colors focus-visible:ring-2 focus-visible:ring-emerald-300/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#101112] focus-visible:outline-none ${
                 open
                   ? "border border-white/15 bg-white/[0.05] text-white/75 hover:border-emerald-200/30 hover:bg-white/[0.09] hover:text-white"
                   : "bg-emerald-300 text-[#07120d] shadow-[0_6px_20px_rgba(52,211,153,0.16)] hover:bg-emerald-200"

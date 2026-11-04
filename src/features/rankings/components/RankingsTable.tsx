@@ -19,25 +19,25 @@ function getRankStyles(rank: number) {
     case 1:
       return {
         medal: "text-[14px] leading-none",
-        number: "text-[11px] font-semibold text-yellow-200",
+        number: "text-xs font-semibold text-yellow-200",
       };
 
     case 2:
       return {
         medal: "text-[14px] leading-none",
-        number: "text-[11px] font-semibold text-gray-100",
+        number: "text-xs font-semibold text-gray-100",
       };
 
     case 3:
       return {
         medal: "text-[14px] leading-none",
-        number: "text-[11px] font-semibold text-amber-200",
+        number: "text-xs font-semibold text-amber-200",
       };
 
     default:
       return {
         medal: "",
-        number: "text-[11px] font-medium text-white/70",
+        number: "text-xs font-medium text-white/70",
       };
   }
 }
@@ -120,34 +120,34 @@ export function RankingsTable({
 }: RankingsTableProps) {
   if (entries.length === 0) {
     return (
-      <div className="rounded-[1.5rem] border border-white/10 bg-[#0f0f0f] p-5 text-xs text-white/60 shadow-[0_0_0_1px_rgba(255,255,255,0.03)]">
+      <div className="rounded-2xl border border-white/10 bg-[#101112] p-3.5 text-xs text-white/60 shadow-[0_0_0_1px_rgba(255,255,255,0.03)] sm:p-4">
         No rankings available yet.
       </div>
     );
   }
 
   return (
-    <div className="overflow-x-auto rounded-[1.5rem] border border-white/10 bg-[#0f0f0f] p-5 shadow-[0_0_0_1px_rgba(255,255,255,0.03)]">
+    <div className="overflow-x-auto rounded-2xl border border-white/10 bg-[#101112] p-3.5 shadow-[0_0_0_1px_rgba(255,255,255,0.03)] sm:p-4">
       <table className="w-full min-w-[58rem] table-fixed border-collapse text-xs leading-5">
         <thead>
-          <tr className="border-b border-white/10 text-xs text-white/50">
-            <th className="w-16 py-2 text-left">Rank</th>
+          <tr className="border-b border-white/10 text-[10px] font-semibold tracking-[0.08em] text-white/45 uppercase">
+            <th className="w-16 py-2.5 text-left">Rank</th>
 
-            <th className="w-10 py-2 text-center">{/* Trend */}</th>
+            <th className="w-10 py-2.5 text-center">{/* Trend */}</th>
 
-            <th className="py-2 text-left">Player</th>
+            <th className="py-2.5 text-left">Player</th>
 
-            <th className="w-24 py-2 text-center">Rating</th>
+            <th className="w-24 py-2.5 text-center">Rating</th>
 
-            <th className="w-16 py-2 text-center">Wins</th>
+            <th className="w-16 py-2.5 text-center">Wins</th>
 
-            <th className="w-16 py-2 text-center">Losses</th>
+            <th className="w-16 py-2.5 text-center">Losses</th>
 
-            <th className="w-20 py-2 text-center">Matches</th>
+            <th className="w-20 py-2.5 text-center">Matches</th>
 
-            <th className="w-20 py-2 text-center">Gap</th>
+            <th className="w-20 py-2.5 text-center">Gap</th>
 
-            {isAdmin && <th className="w-20 py-2 text-center">Actions</th>}
+            {isAdmin && <th className="w-20 py-2.5 text-center">Actions</th>}
           </tr>
         </thead>
 
@@ -182,12 +182,12 @@ export function RankingsTable({
               <tr
                 key={`${type}-${userId}-${rank}-${index}`}
                 className={cn(
-                  "border-t border-white/5 text-white/80 hover:bg-white/5",
+                  "border-t border-white/[0.07] text-white/80 transition-colors hover:bg-white/[0.035]",
                   isCurrentUser &&
                     "bg-white/[0.03] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)]"
                 )}
               >
-                <td className="py-2 text-left">
+                <td className="py-2.5 text-left">
                   <div className="flex items-center gap-1">
                     {rank <= 3 ? (
                       <>
@@ -205,11 +205,11 @@ export function RankingsTable({
                   </div>
                 </td>
 
-                <td className="py-2 text-center">
+                <td className="py-2.5 text-center">
                   <RankTrend currentRank={rank} previousRank={previousRank} />
                 </td>
 
-                <td className="py-2 text-left">
+                <td className="py-2.5 text-left">
                   <div className="flex min-w-0 items-center gap-3">
                     <RankingAvatar username={username} avatar={entry.avatar} />
 
@@ -227,31 +227,31 @@ export function RankingsTable({
                   </div>
                 </td>
 
-                <td className="py-2 text-center">
+                <td className="py-2.5 text-center">
                   <span className="text-xs font-medium text-white/85 tabular-nums">
                     {roundedRating}
                   </span>
                 </td>
 
-                <td className="py-2 text-center">
+                <td className="py-2.5 text-center">
                   <span className="text-xs text-emerald-300/80 tabular-nums">
                     {matchesWon}
                   </span>
                 </td>
 
-                <td className="py-2 text-center">
+                <td className="py-2.5 text-center">
                   <span className="text-xs text-red-300/80 tabular-nums">
                     {matchesLost}
                   </span>
                 </td>
 
-                <td className="py-2 text-center">
+                <td className="py-2.5 text-center">
                   <span className="text-xs font-medium text-white/80 tabular-nums">
                     {totalMatches}
                   </span>
                 </td>
 
-                <td className="py-2 text-center">
+                <td className="py-2.5 text-center">
                   <span
                     className={cn(
                       "text-xs tabular-nums",
@@ -263,14 +263,14 @@ export function RankingsTable({
                 </td>
 
                 {isAdmin && (
-                  <td className="py-2 text-center whitespace-nowrap">
+                  <td className="py-2.5 text-center whitespace-nowrap">
                     <button
                       type="button"
                       disabled={isCurrentUser || isToggling || !userId}
                       onClick={() => onDisableUser?.(userId, username)}
                       title="Disable user"
                       aria-label={`Disable ${username}`}
-                      className="inline-flex h-5 w-5 items-center justify-center rounded-full p-0 leading-none text-red-400 transition hover:bg-red-500/10 hover:text-red-300 disabled:cursor-not-allowed disabled:opacity-40"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg p-0 leading-none text-red-400 transition hover:bg-red-500/10 hover:text-red-300 focus-visible:ring-2 focus-visible:ring-red-300/70 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       {isToggling ? (
                         <span className="text-[10px] leading-none">...</span>

@@ -181,14 +181,14 @@ export function UserProfileCard({
     viewMode === "SINGLE" ? user.lastSingleMatch : user.lastDoubleMatch;
   return (
     <>
-      <div className="flex h-full max-h-screen flex-col overflow-hidden rounded-[1.5rem] border border-white/10 bg-[#0f0f0f] p-5 shadow-[0_0_0_1px_rgba(255,255,255,0.03)]">
+      <div className="flex h-full max-h-screen flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0f0f0f] p-3.5 shadow-[0_0_0_1px_rgba(255,255,255,0.03)] sm:p-4">
         <div className="grid min-h-0 flex-1 gap-4 overflow-hidden lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
           <div className="flex min-h-0 flex-col overflow-hidden">
             <section className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[1.5rem] border border-violet-400/25 bg-[radial-gradient(ellipse_at_12%_0%,rgba(167,139,250,0.12),transparent_46%),linear-gradient(135deg,#171717_0%,#0f0f0f_62%)] p-3 shadow-[0_0_0_1px_rgba(255,255,255,0.03),0_12px_32px_rgba(0,0,0,0.18)]">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
-                  <h1 className="flex min-w-0 items-center gap-1.5 text-left text-xl font-bold tracking-tight text-white">
-                    <span aria-hidden="true" className="shrink-0 text-base">
+                  <h1 className="flex min-w-0 items-center gap-1.5 text-left text-sm font-semibold tracking-tight text-white">
+                    <span aria-hidden="true" className="shrink-0 text-sm">
                       🏓
                     </span>
                     <span className="truncate">{username || "—"}</span>

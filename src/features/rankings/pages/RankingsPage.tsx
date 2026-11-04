@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Trophy, UserRound, Users } from "lucide-react";
 
 import type { RankingType } from "@/api/rankings.api";
 
@@ -22,8 +23,8 @@ export function RankingsPage() {
   const [type, setType] = useState<RankingType>("SINGLE");
   const [page, setPage] = useState(0);
   const pageSize = useDynamicPageSize({
-    rowHeight: 46,
-    reservedHeight: 390,
+    rowHeight: 54,
+    reservedHeight: 438,
     safetyRows: 0,
     minRows: 3,
     defaultRows: 5,
@@ -52,6 +53,12 @@ export function RankingsPage() {
   const myPosition = myPositionQuery.data;
   const totalPages = leaderboard?.totalPages ?? 1;
   const leaderRating = Math.round(leaderQuery.data?.content?.[0]?.rating ?? 0);
+
+  useEffect(() => {
+    if (leaderboard && !leaderboardQuery.isFetching && page >= totalPages) {
+      setPage(Math.max(0, totalPages - 1));
+    }
+  }, [leaderboard, leaderboardQuery.isFetching, page, totalPages]);
 
   const handleTypeChange = (nextType: RankingType) => {
     setType(nextType);
@@ -99,42 +106,84 @@ export function RankingsPage() {
 
   return (
     <>
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 p-1">
-          <button
-            type="button"
-            onClick={() => handleTypeChange("SINGLE")}
-            className={cn(
-              "rounded-full px-4 py-2 text-xs transition",
-              type === "SINGLE"
-                ? "bg-white text-black"
-                : "text-white/70 hover:text-white"
-            )}
-          >
-            Single
-          </button>
+      <section className="relative mb-3 overflow-hidden rounded-2xl border border-violet-400/25 bg-[radial-gradient(ellipse_at_12%_0%,rgba(167,139,250,0.12),transparent_46%),linear-gradient(135deg,#171717_0%,#0f0f0f_62%)] shadow-[0_0_0_1px_rgba(255,255,255,0.03),0_12px_32px_rgba(0,0,0,0.18)]">
+        <div className="relative flex flex-col gap-3 p-3.5 sm:flex-row sm:items-center sm:justify-between sm:p-4">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-violet-300/15 bg-violet-300/10 text-violet-200 shadow-inner shadow-violet-200/5">
+              <Trophy className="h-[18px] w-[18px]" aria-hidden="true" />
+            </div>
 
-          <button
-            type="button"
-            onClick={() => handleTypeChange("DOUBLE")}
-            className={cn(
-              "rounded-full px-4 py-2 text-xs transition",
-              type === "DOUBLE"
-                ? "bg-white text-black"
-                : "text-white/70 hover:text-white"
-            )}
-          >
-            Double
-          </button>
-        </div>
-
-        {myPosition && (
-          <div className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs text-white/60">
-            Rank #{myPosition.rank ?? "—"} · Rating{" "}
-            {Math.round(myPosition.rating ?? 0)}
+            <div className="min-w-0">
+              <h1 className="mt-0.5 text-sm font-semibold tracking-tight text-white/90">
+                Player rankings
+              </h1>
+              <p className="mt-0.5 text-xs text-white/45">
+                See how players stack up.
+              </p>
+            </div>
           </div>
-        )}
-      </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-end">
+            {myPosition && (
+              <div className="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs text-white/60">
+                Rank{" "}
+                <span className="font-semibold text-white">
+                  #{myPosition.rank ?? "—"}
+                </span>
+                <span className="mx-1.5 text-white/25">·</span>
+                Rating{" "}
+                <span className="font-semibold text-white">
+                  {Math.round(myPosition.rating ?? 0)}
+                </span>
+              </div>
+            )}
+
+            <div
+              aria-label="Match type"
+              className="relative inline-grid w-fit grid-cols-2 items-center gap-1 rounded-full border border-white/10 bg-white/5 p-1"
+            >
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full border transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                  type === "SINGLE"
+                    ? "translate-x-0 border-amber-400/40 bg-[linear-gradient(145deg,rgba(251,191,36,0.18),#0f0f0f_85%)] shadow-[0_0_14px_rgba(251,191,36,0.18)]"
+                    : "translate-x-full border-sky-400/40 bg-[linear-gradient(145deg,rgba(56,189,248,0.18),#0f0f0f_85%)] shadow-[0_0_14px_rgba(56,189,248,0.18)]"
+                )}
+              />
+              <button
+                type="button"
+                aria-pressed={type === "SINGLE"}
+                onClick={() => handleTypeChange("SINGLE")}
+                className={cn(
+                  "relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors duration-300 ease-in-out",
+                  type === "SINGLE"
+                    ? "text-amber-400"
+                    : "text-white/60 hover:text-white"
+                )}
+              >
+                <UserRound aria-hidden="true" className="size-3.5" />
+                Single
+              </button>
+
+              <button
+                type="button"
+                aria-pressed={type === "DOUBLE"}
+                onClick={() => handleTypeChange("DOUBLE")}
+                className={cn(
+                  "relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors duration-300 ease-in-out",
+                  type === "DOUBLE"
+                    ? "text-sky-400"
+                    : "text-white/60 hover:text-white"
+                )}
+              >
+                <Users aria-hidden="true" className="size-3.5" />
+                Double
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {leaderboardQuery.isLoading ? (
         <p className="text-xs text-white/60">Loading rankings…</p>
@@ -161,27 +210,27 @@ export function RankingsPage() {
             }
           />
 
-          {leaderboard && (
-            <div className="mt-3 flex justify-end gap-2 text-xs text-white/60">
+          {leaderboard && totalPages > 1 && (
+            <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
               <button
                 type="button"
                 disabled={leaderboard.first || leaderboardQuery.isFetching}
                 onClick={handlePreviousPage}
-                className="rounded-full border border-white/10 px-3 py-1 transition hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex items-center justify-center rounded-full border border-white/10 px-3 py-1.5 text-xs font-medium text-white/60 transition-colors duration-300 ease-in-out hover:bg-white/[0.05] hover:text-white focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
               >
-                Prev
+                Previous
               </button>
 
               <button
                 type="button"
                 disabled={leaderboard.last || leaderboardQuery.isFetching}
                 onClick={handleNextPage}
-                className="rounded-full border border-white/10 px-3 py-1 transition hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex items-center justify-center rounded-full border border-white/10 px-3 py-1.5 text-xs font-medium text-white/60 transition-colors duration-300 ease-in-out hover:bg-white/[0.05] hover:text-white focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Next
               </button>
 
-              <span>
+              <span className="px-1 text-xs text-white/50 tabular-nums">
                 Page {(leaderboard.page ?? 0) + 1} / {totalPages}
               </span>
             </div>
