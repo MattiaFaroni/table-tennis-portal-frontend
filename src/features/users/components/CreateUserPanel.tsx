@@ -263,9 +263,9 @@ export function CreateUserPanel() {
                     type="button"
                     aria-pressed={role === "GUEST"}
                     onClick={() => setRole("GUEST")}
-                    className={`inline-flex items-center justify-center gap-1.5 rounded-md px-2 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-sky-300/70 focus-visible:outline-none ${
+                    className={`inline-flex items-center justify-center gap-1.5 rounded-md border border-transparent px-2 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-sky-400/70 focus-visible:outline-none ${
                       role === "GUEST"
-                        ? "bg-sky-300/20 text-sky-100 ring-1 ring-sky-300/40 ring-inset"
+                        ? "border-sky-400/40 bg-[linear-gradient(145deg,rgba(56,189,248,0.18),#0f0f0f_85%)] text-sky-400 shadow-[0_0_14px_rgba(56,189,248,0.18)]"
                         : "text-sky-100/70 hover:bg-sky-300/10 hover:text-sky-100"
                     }`}
                   >
@@ -276,9 +276,9 @@ export function CreateUserPanel() {
                     type="button"
                     aria-pressed={role === "ADMIN"}
                     onClick={() => setRole("ADMIN")}
-                    className={`inline-flex items-center justify-center gap-1.5 rounded-md px-2 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-amber-300/70 focus-visible:outline-none ${
+                    className={`inline-flex items-center justify-center gap-1.5 rounded-md border border-transparent px-2 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-amber-400/70 focus-visible:outline-none ${
                       role === "ADMIN"
-                        ? "bg-amber-300/20 text-amber-100 ring-1 ring-amber-300/40 ring-inset"
+                        ? "border-amber-400/40 bg-[linear-gradient(145deg,rgba(251,191,36,0.18),#0f0f0f_85%)] text-amber-400 shadow-[0_0_14px_rgba(251,191,36,0.18)]"
                         : "text-amber-100/70 hover:bg-amber-300/10 hover:text-amber-100"
                     }`}
                   >
