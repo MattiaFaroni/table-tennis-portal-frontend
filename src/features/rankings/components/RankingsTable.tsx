@@ -1,4 +1,5 @@
 import type { LeaderboardEntry, RankingType } from "@/api/rankings.api";
+import { UserRoundMinus } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 import { RankingAvatar } from "./RankingAvatar";
@@ -275,28 +276,10 @@ export function RankingsTable({
                       {isToggling ? (
                         <span className="text-[10px] leading-none">...</span>
                       ) : (
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.8"
+                        <UserRoundMinus
                           className="h-4 w-4 shrink-0"
-                        >
-                          <circle
-                            cx="12"
-                            cy="12"
-                            r="9"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            d="M4.93 4.93l14.14 14.14"
-                          />
-                        </svg>
+                          aria-hidden="true"
+                        />
                       )}
                     </button>
                   </td>

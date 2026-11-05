@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import {
   CheckCircle2,
+  ChevronDown,
   Eye,
   EyeOff,
   KeyRound,
+  Save,
   ShieldCheck,
   UserPlus,
   UserRound,
@@ -144,8 +146,8 @@ export function CreateUserPanel() {
                   </>
                 ) : (
                   <>
-                    <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
-                    Create user
+                    <Save className="h-3.5 w-3.5" aria-hidden="true" />
+                    Save
                   </>
                 )}
               </button>
@@ -168,8 +170,8 @@ export function CreateUserPanel() {
                 </>
               ) : (
                 <>
-                  <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
-                  New user
+                  <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                  Open
                 </>
               )}
             </button>
