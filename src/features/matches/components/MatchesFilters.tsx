@@ -238,7 +238,18 @@ export function MatchesFilters({
           <legend className="mb-1.5 text-xs font-medium text-white/65">
             Match type
           </legend>
-          <div className="flex rounded-xl border border-white/10 bg-white/[0.04] p-1">
+          <div className="relative flex rounded-xl border border-white/10 bg-white/[0.04] p-1">
+            <span
+              aria-hidden="true"
+              className={cn(
+                "pointer-events-none absolute inset-y-1 left-1 w-[calc(33.333333%-0.166667rem)] rounded-lg border transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                type === "ALL"
+                  ? "translate-x-0 border-violet-400/40 bg-[linear-gradient(145deg,rgba(167,139,250,0.18),#0f0f0f_85%)] shadow-[0_0_14px_rgba(167,139,250,0.18)]"
+                  : type === "SINGLE"
+                    ? "translate-x-full border-amber-400/40 bg-[linear-gradient(145deg,rgba(251,191,36,0.18),#0f0f0f_85%)] shadow-[0_0_14px_rgba(251,191,36,0.18)]"
+                    : "translate-x-[200%] border-sky-400/40 bg-[linear-gradient(145deg,rgba(56,189,248,0.18),#0f0f0f_85%)] shadow-[0_0_14px_rgba(56,189,248,0.18)]"
+              )}
+            />
             {(["ALL", "SINGLE", "DOUBLE"] as const).map((value) => {
               const isSelected = type === value;
               const Icon =
@@ -255,18 +266,12 @@ export function MatchesFilters({
                   aria-pressed={isSelected}
                   onClick={() => onChangeType(value)}
                   className={cn(
-                    "inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border px-2 py-1.5 text-xs font-medium transition-colors",
-                    isSelected &&
-                      value === "ALL" &&
-                      "border-violet-400/40 bg-[linear-gradient(145deg,rgba(167,139,250,0.18),#0f0f0f_85%)] text-violet-300 shadow-[0_0_14px_rgba(167,139,250,0.18)]",
-                    isSelected &&
-                      value === "SINGLE" &&
-                      "border-amber-400/40 bg-[linear-gradient(145deg,rgba(251,191,36,0.18),#0f0f0f_85%)] text-amber-400 shadow-[0_0_14px_rgba(251,191,36,0.18)]",
-                    isSelected &&
-                      value === "DOUBLE" &&
-                      "border-sky-400/40 bg-[linear-gradient(145deg,rgba(56,189,248,0.18),#0f0f0f_85%)] text-sky-400 shadow-[0_0_14px_rgba(56,189,248,0.18)]",
+                    "relative z-10 inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-transparent px-2 py-1.5 text-xs font-medium transition-colors",
+                    isSelected && value === "ALL" && "text-violet-300",
+                    isSelected && value === "SINGLE" && "text-amber-400",
+                    isSelected && value === "DOUBLE" && "text-sky-400",
                     !isSelected &&
-                      "border-transparent text-white/55 hover:border-white/10 hover:bg-white/[0.05] hover:text-white"
+                      "border-transparent text-white/55 hover:text-white"
                   )}
                 >
                   <Icon aria-hidden="true" className="size-3.5" />
@@ -285,7 +290,18 @@ export function MatchesFilters({
           <legend className="mb-1.5 text-xs font-medium text-white/65">
             Result
           </legend>
-          <div className="flex rounded-xl border border-white/10 bg-white/[0.04] p-1">
+          <div className="relative flex rounded-xl border border-white/10 bg-white/[0.04] p-1">
+            <span
+              aria-hidden="true"
+              className={cn(
+                "pointer-events-none absolute inset-y-1 left-1 w-[calc(33.333333%-0.166667rem)] rounded-lg border transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                result === "ALL"
+                  ? "translate-x-0 border-violet-400/40 bg-[linear-gradient(145deg,rgba(167,139,250,0.18),#0f0f0f_85%)] shadow-[0_0_14px_rgba(167,139,250,0.18)]"
+                  : result === "WON"
+                    ? "translate-x-full border-emerald-400/40 bg-[linear-gradient(145deg,rgba(52,211,153,0.18),#0f0f0f_85%)] shadow-[0_0_14px_rgba(52,211,153,0.18)]"
+                    : "translate-x-[200%] border-rose-400/40 bg-[linear-gradient(145deg,rgba(251,113,133,0.18),#0f0f0f_85%)] shadow-[0_0_14px_rgba(251,113,133,0.18)]"
+              )}
+            />
             {(["ALL", "WON", "LOST"] as const).map((value) => {
               const isDisabled = !hasSelectedPlayer && value !== "ALL";
               const isSelected = result === value;
@@ -304,18 +320,12 @@ export function MatchesFilters({
                   disabled={isDisabled}
                   onClick={() => onChangeResult(value)}
                   className={cn(
-                    "inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border px-2 py-1.5 text-xs font-medium transition-colors",
-                    isSelected &&
-                      value === "ALL" &&
-                      "border-violet-400/40 bg-[linear-gradient(145deg,rgba(167,139,250,0.18),#0f0f0f_85%)] text-violet-300 shadow-[0_0_14px_rgba(167,139,250,0.18)]",
-                    isSelected &&
-                      value === "WON" &&
-                      "border-emerald-400/40 bg-[linear-gradient(145deg,rgba(52,211,153,0.18),#0f0f0f_85%)] text-emerald-400 shadow-[0_0_14px_rgba(52,211,153,0.18)]",
-                    isSelected &&
-                      value === "LOST" &&
-                      "border-rose-400/40 bg-[linear-gradient(145deg,rgba(251,113,133,0.18),#0f0f0f_85%)] text-rose-400 shadow-[0_0_14px_rgba(251,113,133,0.18)]",
+                    "relative z-10 inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-transparent px-2 py-1.5 text-xs font-medium transition-colors",
+                    isSelected && value === "ALL" && "text-violet-300",
+                    isSelected && value === "WON" && "text-emerald-400",
+                    isSelected && value === "LOST" && "text-rose-400",
                     !isSelected &&
-                      "border-transparent text-white/55 hover:border-white/10 hover:bg-white/[0.05] hover:text-white",
+                      "border-transparent text-white/55 hover:text-white",
                     isDisabled && "cursor-not-allowed opacity-30"
                   )}
                 >

@@ -125,13 +125,13 @@ export function RankingsPage() {
 
           <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-end">
             {myPosition && (
-              <div className="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs text-white/60">
-                Rank{" "}
+              <div className="flex h-[38px] items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-3 text-xs text-white/60">
+                <span>Rank</span>
                 <span className="font-semibold text-white">
                   #{myPosition.rank ?? "—"}
                 </span>
-                <span className="mx-1.5 text-white/25">·</span>
-                Rating{" "}
+                <span className="text-white/25">·</span>
+                <span>Rating</span>
                 <span className="font-semibold text-white">
                   {Math.round(myPosition.rating ?? 0)}
                 </span>
@@ -140,12 +140,12 @@ export function RankingsPage() {
 
             <div
               aria-label="Match type"
-              className="relative inline-grid w-fit grid-cols-2 items-center gap-1 rounded-full border border-white/10 bg-white/5 p-1"
+              className="relative inline-grid w-fit grid-cols-2 items-center gap-1 rounded-xl border border-white/10 bg-white/5 p-1"
             >
               <span
                 aria-hidden="true"
                 className={cn(
-                  "pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full border transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                  "pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-lg border transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
                   type === "SINGLE"
                     ? "translate-x-0 border-amber-400/40 bg-[linear-gradient(145deg,rgba(251,191,36,0.18),#0f0f0f_85%)] shadow-[0_0_14px_rgba(251,191,36,0.18)]"
                     : "translate-x-full border-sky-400/40 bg-[linear-gradient(145deg,rgba(56,189,248,0.18),#0f0f0f_85%)] shadow-[0_0_14px_rgba(56,189,248,0.18)]"
@@ -156,7 +156,7 @@ export function RankingsPage() {
                 aria-pressed={type === "SINGLE"}
                 onClick={() => handleTypeChange("SINGLE")}
                 className={cn(
-                  "relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors duration-300 ease-in-out",
+                  "relative z-10 inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors duration-300 ease-in-out",
                   type === "SINGLE"
                     ? "text-amber-400"
                     : "text-white/60 hover:text-white"
@@ -171,7 +171,7 @@ export function RankingsPage() {
                 aria-pressed={type === "DOUBLE"}
                 onClick={() => handleTypeChange("DOUBLE")}
                 className={cn(
-                  "relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors duration-300 ease-in-out",
+                  "relative z-10 inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors duration-300 ease-in-out",
                   type === "DOUBLE"
                     ? "text-sky-400"
                     : "text-white/60 hover:text-white"

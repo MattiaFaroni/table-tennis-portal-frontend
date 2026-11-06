@@ -137,7 +137,7 @@ export function DisabledUsersPanel() {
                   Admin tools
                 </p>
                 <h2 className="mt-0.5 truncate text-sm font-semibold tracking-tight text-white/90">
-                  Disabled users
+                  Disabled user management
                 </h2>
               </div>
             </div>

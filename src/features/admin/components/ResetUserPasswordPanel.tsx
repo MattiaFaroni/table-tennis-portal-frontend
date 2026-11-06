@@ -215,7 +215,7 @@ export function ResetUserPasswordPanel() {
                   Admin tools
                 </p>
                 <h2 className="mt-0.5 truncate text-sm font-semibold tracking-tight text-white/90">
-                  Reset user password
+                  Password reset
                 </h2>
               </div>
             </div>

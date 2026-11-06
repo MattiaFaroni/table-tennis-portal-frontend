@@ -90,9 +90,11 @@ export function CreateMatchPanel() {
     teamBScore === "" ||
     Number(teamAScore) === Number(teamBScore);
 
-  const resetForm = () => {
+  const resetForm = (preserveType = false) => {
     setFormResetKey((currentKey) => currentKey + 1);
-    setType("SINGLE");
+    if (!preserveType) {
+      setType("SINGLE");
+    }
     setPlayedAt(getCurrentDateTimeLocal());
     setTeamAScore("");
     setTeamBScore("");
@@ -169,8 +171,7 @@ export function CreateMatchPanel() {
         });
       }
 
-      resetForm();
-      setOpen(false);
+      resetForm(true);
       setShowSuccessToast(true);
     } catch {
       setCreationProgress(null);
@@ -320,11 +321,11 @@ export function CreateMatchPanel() {
                 <div
                   role="group"
                   aria-label="Match type"
-                  className="relative inline-grid w-fit grid-cols-2 items-center gap-1 rounded-full border border-white/10 bg-white/5 p-1"
+                  className="relative inline-grid w-fit grid-cols-2 items-center gap-1 rounded-xl border border-white/10 bg-white/5 p-1"
                 >
                   <span
                     aria-hidden="true"
-                    className={`pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full border transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    className={`pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-lg border transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                       type === "SINGLE"
                         ? "translate-x-0 border-amber-400/40 bg-[linear-gradient(145deg,rgba(251,191,36,0.18),#0f0f0f_85%)] shadow-[0_0_14px_rgba(251,191,36,0.18)]"
                         : "translate-x-full border-sky-400/40 bg-[linear-gradient(145deg,rgba(56,189,248,0.18),#0f0f0f_85%)] shadow-[0_0_14px_rgba(56,189,248,0.18)]"
@@ -334,7 +335,7 @@ export function CreateMatchPanel() {
                     type="button"
                     aria-pressed={type === "SINGLE"}
                     onClick={() => handleTypeChange("SINGLE")}
-                    className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors duration-300 ease-in-out ${
+                    className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors duration-300 ease-in-out ${
                       type === "SINGLE"
                         ? "text-amber-400"
                         : "text-white/60 hover:text-white"
@@ -347,7 +348,7 @@ export function CreateMatchPanel() {
                     type="button"
                     aria-pressed={type === "DOUBLE"}
                     onClick={() => handleTypeChange("DOUBLE")}
-                    className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors duration-300 ease-in-out ${
+                    className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors duration-300 ease-in-out ${
                       type === "DOUBLE"
                         ? "text-sky-300"
                         : "text-white/60 hover:text-white"
@@ -378,7 +379,7 @@ export function CreateMatchPanel() {
                   <button
                     type="button"
                     onClick={() => {
-                      resetForm();
+                      resetForm(true);
                       createMatch.reset();
                     }}
                     disabled={createMatch.isPending}
@@ -401,7 +402,7 @@ export function CreateMatchPanel() {
 
                 <div className="space-y-3">
                   <UserSearchSelect
-                    key={formResetKey}
+                    key={`team-a-player-1-${formResetKey}`}
                     label="Player 1"
                     value={teamA1}
                     onChange={setTeamA1}
@@ -409,7 +410,7 @@ export function CreateMatchPanel() {
 
                   {isDouble && (
                     <UserSearchSelect
-                      key={formResetKey}
+                      key={`team-a-player-2-${formResetKey}`}
                       label="Player 2"
                       value={teamA2}
                       onChange={setTeamA2}
@@ -439,7 +440,7 @@ export function CreateMatchPanel() {
 
                 <div className="space-y-3">
                   <UserSearchSelect
-                    key={formResetKey}
+                    key={`team-b-player-1-${formResetKey}`}
                     label="Player 1"
                     value={teamB1}
                     onChange={setTeamB1}
@@ -447,7 +448,7 @@ export function CreateMatchPanel() {
 
                   {isDouble && (
                     <UserSearchSelect
-                      key={formResetKey}
+                      key={`team-b-player-2-${formResetKey}`}
                       label="Player 2"
                       value={teamB2}
                       onChange={setTeamB2}

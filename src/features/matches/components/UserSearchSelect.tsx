@@ -61,7 +61,11 @@ export function UserSearchSelect({
   };
 
   return (
-    <div className="relative z-20 space-y-1">
+    <div
+      className={`relative space-y-1 ${
+        query.trim() && !value ? "z-30" : "z-20"
+      }`}
+    >
       <label className="block text-xs font-medium text-white/70">{label}</label>
 
       <div className="relative">
