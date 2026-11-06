@@ -128,8 +128,135 @@ export function RankingsTable({
   }
 
   return (
-    <div className="overflow-x-auto rounded-2xl border border-white/10 bg-[#101112] p-3.5 shadow-[0_0_0_1px_rgba(255,255,255,0.03)] sm:p-4">
-      <table className="w-full min-w-[58rem] table-fixed border-collapse text-xs leading-5">
+    <div className="w-full min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-[#101112] p-3.5 shadow-[0_0_0_1px_rgba(255,255,255,0.03)] sm:p-4">
+      <div className="space-y-2 lg:hidden">
+        {entries.map((entry, index) => {
+          const userId = entry.userId ?? 0;
+          const username = entry.username ?? "";
+          const rank = rankOffset + index + 1;
+          const rating = Math.round(entry.rating ?? 0);
+          const matchesWon = entry.matchesWon ?? 0;
+          const matchesLost = entry.matchesLost ?? 0;
+          const totalMatches = matchesWon + matchesLost;
+          const gap = formatGap(rating, leaderRating);
+          const isCurrentUser =
+            currentUserId != null && userId === currentUserId;
+          const isToggling =
+            togglingUserId != null && togglingUserId === userId;
+          const rankStyles = getRankStyles(rank);
+          const medalEmoji =
+            rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : null;
+
+          return (
+            <article
+              key={`${type}-${userId}-${rank}-${index}`}
+              data-ranking-card
+              className={cn(
+                "rounded-xl border border-white/[0.07] bg-white/[0.02] p-3",
+                isCurrentUser && "border-white/15 bg-white/[0.04]"
+              )}
+            >
+              <div className="flex min-w-0 items-center gap-2">
+                <div className="flex shrink-0 items-center gap-1">
+                  {rank <= 3 ? (
+                    <>
+                      <span className={rankStyles.medal}>{medalEmoji}</span>
+                      <span className={rankStyles.number}>{rank}</span>
+                    </>
+                  ) : (
+                    <span className={rankStyles.number}>#{rank}</span>
+                  )}
+                </div>
+
+                <RankTrend
+                  currentRank={rank}
+                  previousRank={entry.previousRank}
+                />
+
+                <RankingAvatar username={username} avatar={entry.avatar} />
+
+                <div className="flex min-w-0 flex-1 items-center gap-2">
+                  <span className="truncate text-xs text-white/90">
+                    {username}
+                  </span>
+                  {isCurrentUser && (
+                    <span className="shrink-0 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] tracking-[0.12em] text-white/50 uppercase">
+                      You
+                    </span>
+                  )}
+                </div>
+
+                <div className="shrink-0 text-right">
+                  <div className="text-[9px] font-semibold tracking-wide text-white/35 uppercase">
+                    Rating
+                  </div>
+                  <span className="text-sm font-medium text-white/85 tabular-nums">
+                    {rating}
+                  </span>
+                </div>
+              </div>
+
+              <div className="mt-3 grid grid-cols-4 border-t border-white/[0.07] pt-2">
+                {[
+                  {
+                    label: "Wins",
+                    value: matchesWon,
+                    className: "text-emerald-300/80",
+                  },
+                  {
+                    label: "Losses",
+                    value: matchesLost,
+                    className: "text-red-300/80",
+                  },
+                  {
+                    label: "Matches",
+                    value: totalMatches,
+                    className: "text-white/80",
+                  },
+                  {
+                    label: "Gap",
+                    value: gap,
+                    className: gap === "—" ? "text-white/35" : "text-white/50",
+                  },
+                ].map((stat) => (
+                  <div key={stat.label} className="text-center">
+                    <div className="text-[9px] font-semibold tracking-wide text-white/35 uppercase">
+                      {stat.label}
+                    </div>
+                    <div className={cn("text-xs tabular-nums", stat.className)}>
+                      {stat.value}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {isAdmin && (
+                <div className="mt-2 flex justify-end border-t border-white/[0.07] pt-1">
+                  <button
+                    type="button"
+                    disabled={isCurrentUser || isToggling || !userId}
+                    onClick={() => onDisableUser?.(userId, username)}
+                    title="Disable user"
+                    aria-label={`Disable ${username}`}
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg p-0 leading-none text-red-400 transition hover:bg-red-500/10 hover:text-red-300 focus-visible:ring-2 focus-visible:ring-red-300/70 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    {isToggling ? (
+                      <span className="text-[10px] leading-none">...</span>
+                    ) : (
+                      <UserRoundMinus
+                        className="h-4 w-4 shrink-0"
+                        aria-hidden="true"
+                      />
+                    )}
+                  </button>
+                </div>
+              )}
+            </article>
+          );
+        })}
+      </div>
+
+      <table className="hidden w-full min-w-0 table-fixed border-collapse text-xs leading-5 lg:table">
         <thead>
           <tr className="border-b border-white/10 text-[10px] font-semibold tracking-[0.08em] text-white/45 uppercase">
             <th className="w-16 py-2.5 text-left">Rank</th>
