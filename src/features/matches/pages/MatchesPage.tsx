@@ -1,5 +1,4 @@
-import { useEffect, useState } from "react";
-import { useDynamicPageSize } from "@/hooks/useDynamicPageSize";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useMyProfile } from "@/features/dashboard/hooks/useMyProfile";
 import { useHeadToHead } from "@/features/dashboard/hooks/useHeadToHead";
 import { MatchesFilters } from "../components/MatchesFilters";
@@ -19,14 +18,96 @@ export function MatchesPage() {
 
   const [page, setPage] = useState(0);
 
-  const pageSize = useDynamicPageSize({
-    rowHeight: 52,
-    reservedHeight: 390,
-    safetyRows: 0,
-    minRows: 6,
-    defaultRows: 8,
-    onResize: () => setPage(0),
-  });
+  const [pageSize, setPageSize] = useState(8);
+  const pageSizeRef = useRef(pageSize);
+  const matchesAreaRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const updatePageSize = () => {
+      const matchesArea = matchesAreaRef.current;
+      const footer = document.querySelector<HTMLElement>("[data-app-footer]");
+      const createMatchPanel = document.querySelector<HTMLElement>(
+        "[data-create-match-panel]"
+      );
+
+      if (!matchesArea) {
+        return;
+      }
+
+      if (createMatchPanel?.dataset.open === "true") {
+        return;
+      }
+
+      const matchCard =
+        matchesArea.querySelector<HTMLElement>("[data-match-card]");
+      const table = matchesArea.querySelector("table");
+      const tableRow = table?.querySelector("tbody tr");
+      const tableHeader = table?.querySelector("thead");
+      const isTableVisible =
+        table != null && window.getComputedStyle(table).display !== "none";
+      const row = isTableVisible ? tableRow : matchCard;
+
+      if (!row) {
+        return;
+      }
+
+      const footerHeight = footer?.getBoundingClientRect().height ?? 36;
+      const availableHeight =
+        window.innerHeight -
+        matchesArea.getBoundingClientRect().top -
+        footerHeight -
+        48;
+      const listPadding = 36;
+      const gap = 8;
+      const rowHeight = row.getBoundingClientRect().height;
+      const headerHeight = isTableVisible
+        ? (tableHeader?.getBoundingClientRect().height ?? 40)
+        : 0;
+      const availableForRows =
+        availableHeight -
+        listPadding -
+        headerHeight +
+        (isTableVisible ? 0 : gap);
+      const nextPageSize = Math.max(
+        1,
+        Math.floor(availableForRows / (rowHeight + (isTableVisible ? 0 : gap)))
+      );
+
+      if (pageSizeRef.current !== nextPageSize) {
+        pageSizeRef.current = nextPageSize;
+        setPageSize(nextPageSize);
+        setPage(0);
+      }
+    };
+
+    updatePageSize();
+    window.addEventListener("resize", updatePageSize);
+
+    const resizeObserver = new ResizeObserver(updatePageSize);
+    if (matchesAreaRef.current) {
+      resizeObserver.observe(matchesAreaRef.current);
+      if (matchesAreaRef.current.parentElement) {
+        resizeObserver.observe(matchesAreaRef.current.parentElement);
+      }
+    }
+
+    const footer = document.querySelector<HTMLElement>("[data-app-footer]");
+    if (footer) {
+      resizeObserver.observe(footer);
+    }
+
+    const createMatchPanel = document.querySelector<HTMLElement>(
+      "[data-create-match-panel]"
+    );
+    if (createMatchPanel) {
+      resizeObserver.observe(createMatchPanel);
+    }
+
+    return () => {
+      window.removeEventListener("resize", updatePageSize);
+      resizeObserver.disconnect();
+    };
+  }, []);
 
   const [playerQuery, setPlayerQuery] = useState("");
 
@@ -236,58 +317,54 @@ export function MatchesPage() {
         </div>
       )}
 
-      {isInitialLoading ? (
-        <p className="text-sm text-white/60">Loading matches…</p>
-      ) : matchesQuery.isError ? (
-        <div className="rounded-[1.5rem] border border-red-500/20 bg-red-500/10 p-5 text-sm text-red-300">
-          Unable to load matches.
-        </div>
-      ) : (
-        <>
-          <MatchesTable
-            matches={currentMatches}
-            isAdmin={isAdmin}
-            onCancelMatch={handleAskCancelMatch}
-            cancellingMatchId={
-              cancelMatchMutation.isPending
-                ? cancelMatchMutation.variables
-                : null
-            }
-          />
-
-          <div className="mt-3 flex justify-end gap-2 text-xs text-white/60">
-            <button
-              type="button"
-              disabled={isFirstPage || matchesQuery.isFetching}
-              onClick={() =>
-                setPage((currentPage) => Math.max(0, currentPage - 1))
-              }
-              className="rounded-full border border-white/10 px-3 py-1 disabled:opacity-40"
-            >
-              Prev
-            </button>
-
-            <button
-              type="button"
-              disabled={isLastPage || matchesQuery.isFetching}
-              onClick={() => setPage((currentPage) => currentPage + 1)}
-              className="rounded-full border border-white/10 px-3 py-1 disabled:opacity-40"
-            >
-              Next
-            </button>
-
-            <span>
-              Page {currentPageNumber} / {totalPages}
-            </span>
+      <div ref={matchesAreaRef} className="min-w-0">
+        {isInitialLoading ? (
+          <p className="text-xs text-white/60">Loading matches…</p>
+        ) : matchesQuery.isError ? (
+          <div className="rounded-2xl border border-red-500/20 bg-red-500/10 p-4 text-xs text-red-300">
+            Unable to load matches.
           </div>
+        ) : (
+          <>
+            <MatchesTable
+              matches={currentMatches}
+              isAdmin={isAdmin}
+              onCancelMatch={handleAskCancelMatch}
+              cancellingMatchId={
+                cancelMatchMutation.isPending
+                  ? cancelMatchMutation.variables
+                  : null
+              }
+            />
 
-          {matchesQuery.isFetching && (
-            <p className="mt-2 text-right text-xs text-white/40">
-              Loading page…
-            </p>
-          )}
-        </>
-      )}
+            <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
+              <button
+                type="button"
+                disabled={isFirstPage || matchesQuery.isFetching}
+                onClick={() =>
+                  setPage((currentPage) => Math.max(0, currentPage - 1))
+                }
+                className="inline-flex items-center justify-center rounded-full border border-white/10 px-3 py-1.5 text-xs font-medium text-white/60 transition-colors duration-300 ease-in-out hover:bg-white/[0.05] hover:text-white focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Previous
+              </button>
+
+              <button
+                type="button"
+                disabled={isLastPage || matchesQuery.isFetching}
+                onClick={() => setPage((currentPage) => currentPage + 1)}
+                className="inline-flex items-center justify-center rounded-full border border-white/10 px-3 py-1.5 text-xs font-medium text-white/60 transition-colors duration-300 ease-in-out hover:bg-white/[0.05] hover:text-white focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Next
+              </button>
+
+              <span className="px-1 text-xs text-white/50 tabular-nums">
+                Page {currentPageNumber} / {totalPages}
+              </span>
+            </div>
+          </>
+        )}
+      </div>
 
       <ConfirmDialog
         isOpen={matchToCancel != null}

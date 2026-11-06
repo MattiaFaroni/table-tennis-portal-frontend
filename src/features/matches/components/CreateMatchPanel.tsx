@@ -232,7 +232,11 @@ export function CreateMatchPanel() {
         </div>
       )}
 
-      <section className="group relative mb-3 rounded-2xl border border-white/10 bg-[#101112] shadow-[0_12px_36px_rgba(0,0,0,0.2)]">
+      <section
+        data-create-match-panel
+        data-open={open}
+        className="group relative mb-3 rounded-2xl border border-white/10 bg-[#101112] shadow-[0_12px_36px_rgba(0,0,0,0.2)]"
+      >
         <div className="pointer-events-none absolute inset-0 rounded-[inherit] bg-[radial-gradient(ellipse_at_top_right,rgba(52,211,153,0.12),transparent_48%)]" />
 
         <div className="relative flex flex-col gap-3 p-3.5 sm:flex-row sm:items-center sm:justify-between sm:p-4">
