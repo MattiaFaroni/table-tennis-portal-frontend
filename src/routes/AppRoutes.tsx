@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, type ReactNode } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 
 import { RequireAuth } from "@/routes/guards/RequireAuth";
@@ -41,36 +41,56 @@ const UsersPage = lazy(() =>
   }))
 );
 
+function withPageSuspense(page: ReactNode) {
+  return (
+    <Suspense
+      fallback={
+        <div
+          className="min-h-[60vh]"
+          role="status"
+          aria-label="Caricamento sezione"
+        />
+      }
+    >
+      {page}
+    </Suspense>
+  );
+}
+
 export function AppRoutes() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#0b0b0b]" />}>
-      <Routes>
-        <Route path="/login" element={<SignInPage />} />
-        <Route path="/auth/change-password" element={<ChangePasswordPage />} />
+    <Routes>
+      <Route path="/login" element={withPageSuspense(<SignInPage />)} />
+      <Route
+        path="/auth/change-password"
+        element={withPageSuspense(<ChangePasswordPage />)}
+      />
 
+      <Route
+        element={
+          <RequireAuth>
+            <AppLayout />
+          </RequireAuth>
+        }
+      >
         <Route
-          element={
-            <RequireAuth>
-              <AppLayout />
-            </RequireAuth>
-          }
-        >
-          <Route path="/dashboard" element={<DashboardPage />} />
-          <Route path="/matches" element={<MatchesPage />} />
-          <Route path="/rankings" element={<RankingsPage />} />
-          <Route path="/users" element={<UsersPage />} />
-          <Route
-            path="/manage"
-            element={
-              <RequireAdmin>
-                <ManagePage />
-              </RequireAdmin>
-            }
-          />
-        </Route>
+          path="/dashboard"
+          element={withPageSuspense(<DashboardPage />)}
+        />
+        <Route path="/matches" element={withPageSuspense(<MatchesPage />)} />
+        <Route path="/rankings" element={withPageSuspense(<RankingsPage />)} />
+        <Route path="/users" element={withPageSuspense(<UsersPage />)} />
+        <Route
+          path="/manage"
+          element={withPageSuspense(
+            <RequireAdmin>
+              <ManagePage />
+            </RequireAdmin>
+          )}
+        />
+      </Route>
 
-        <Route path="*" element={<Navigate to="/dashboard" replace />} />
-      </Routes>
-    </Suspense>
+      <Route path="*" element={<Navigate to="/dashboard" replace />} />
+    </Routes>
   );
 }
