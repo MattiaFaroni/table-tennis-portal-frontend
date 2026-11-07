@@ -294,7 +294,7 @@ export function MatchesPage() {
 
       {showHeadToHead && headToHeadQuery.isPending && (
         <div className="mt-4 mb-2 flex items-center gap-2">
-          <div className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-white/50">
+          <div className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-white/50">
             Loading head-to-head…
           </div>
         </div>
@@ -302,7 +302,7 @@ export function MatchesPage() {
 
       {showHeadToHead && headToHeadQuery.isError && (
         <div className="mt-4 mb-2 flex items-center gap-2">
-          <div className="rounded-full border border-red-500/20 bg-red-500/10 px-3 py-1.5 text-xs text-red-300">
+          <div className="rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-1.5 text-xs text-red-300">
             Unable to load head-to-head statistics.
           </div>
         </div>
@@ -310,7 +310,7 @@ export function MatchesPage() {
 
       {showHeadToHead && headToHeadQuery.isSuccess && (
         <div className="mt-4 mb-2 flex items-center gap-2">
-          <div className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-white/70">
+          <div className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-white/70">
             {headToHeadWins} Wins · {headToHeadLosses} Losses ·{" "}
             {headToHeadWinRate}% Win rate
           </div>
