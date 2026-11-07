@@ -10,7 +10,7 @@ export function AuthHeader({ title, subtitle }: AuthHeaderProps) {
         {title}
       </h1>
       {subtitle && (
-        <p className="mt-2 text-xs leading-5 text-white/55">{subtitle}</p>
+        <p className="mt-2 text-sm leading-5 text-white/55">{subtitle}</p>
       )}
     </div>
   );

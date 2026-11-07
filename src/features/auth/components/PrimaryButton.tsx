@@ -8,7 +8,7 @@ export function PrimaryButton({ children, ...props }: PrimaryButtonProps) {
   return (
     <button
       {...props}
-      className="min-h-10 w-full rounded-xl bg-violet-400 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-[#110b1b] shadow-[0_6px_20px_rgba(167,139,250,0.16)] transition-colors hover:bg-violet-400/90 focus-visible:ring-2 focus-visible:ring-violet-400/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#101112] focus-visible:outline-none active:scale-[0.99] disabled:cursor-wait disabled:opacity-70"
+      className="min-h-11 w-full rounded-xl border border-violet-300/15 bg-[linear-gradient(135deg,#8b72d8_0%,#6d28d9_100%)] px-4 py-2 text-sm font-semibold tracking-wide text-white shadow-[0_6px_18px_rgba(109,40,217,0.18)] transition-[filter,box-shadow,transform] hover:shadow-[0_8px_22px_rgba(109,40,217,0.26)] hover:brightness-105 focus-visible:ring-2 focus-visible:ring-violet-300/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f0f0f] focus-visible:outline-none active:scale-[0.99] disabled:cursor-wait disabled:opacity-70"
     >
       {children}
     </button>
