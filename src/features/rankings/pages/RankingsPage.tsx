@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 
 import { useToggleUserStatus } from "@/features/users/hooks/useToggleUserStatus";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { SuccessToast } from "@/components/common/SuccessToast";
 
 import { RankingsTable } from "../components/RankingsTable";
 import { useLeaderboard } from "../hooks/useLeaderboard";
@@ -27,6 +28,10 @@ export function RankingsPage() {
   const [userToDisable, setUserToDisable] = useState<UserToDisable | null>(
     null
   );
+  const [successToast, setSuccessToast] = useState<{
+    title: string;
+    description: string;
+  } | null>(null);
 
   useLayoutEffect(() => {
     const updatePageSize = () => {
@@ -167,6 +172,10 @@ export function RankingsPage() {
         enabled: false,
       });
 
+      setSuccessToast({
+        title: "User disabled",
+        description: `${userToDisable.username} can no longer access the platform.`,
+      });
       setUserToDisable(null);
     } catch {
       setUserToDisable(null);
@@ -175,6 +184,10 @@ export function RankingsPage() {
 
   return (
     <>
+      {successToast && (
+        <SuccessToast {...successToast} onClose={() => setSuccessToast(null)} />
+      )}
+
       <section className="relative mb-3 overflow-hidden rounded-2xl border border-violet-400/25 bg-[radial-gradient(ellipse_at_12%_0%,rgba(167,139,250,0.12),transparent_46%),linear-gradient(135deg,#171717_0%,#0f0f0f_62%)] shadow-[0_0_0_1px_rgba(255,255,255,0.03),0_12px_32px_rgba(0,0,0,0.18)]">
         <div className="relative flex flex-col gap-3 p-3.5 sm:flex-row sm:items-center sm:justify-between sm:p-4">
           <div className="flex min-w-0 items-center gap-3">

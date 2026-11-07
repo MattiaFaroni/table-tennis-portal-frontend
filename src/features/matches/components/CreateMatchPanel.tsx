@@ -1,7 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   BrushCleaning,
-  CheckCircle2,
   ChevronDown,
   ListPlus,
   Save,
@@ -9,6 +8,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { SuccessToast } from "@/components/common/SuccessToast";
 import { useCreateMatch } from "../hooks/useCreateMatch";
 import { UserSearchSelect } from "./UserSearchSelect";
 
@@ -34,7 +34,10 @@ export function CreateMatchPanel() {
   const createMatch = useCreateMatch();
 
   const [open, setOpen] = useState(false);
-  const [showSuccessToast, setShowSuccessToast] = useState(false);
+  const [successToast, setSuccessToast] = useState<{
+    title: string;
+    description: string;
+  } | null>(null);
 
   const [type, setType] = useState<"SINGLE" | "DOUBLE">("SINGLE");
   const [playedAt, setPlayedAt] = useState(getCurrentDateTimeLocal());
@@ -172,64 +175,22 @@ export function CreateMatchPanel() {
       }
 
       resetForm(true);
-      setShowSuccessToast(true);
+      setSuccessToast({
+        title: `Match${multiplier > 1 ? "es" : ""} created`,
+        description:
+          multiplier > 1
+            ? `${multiplier} matches have been added to the rankings.`
+            : "The match has been added to the rankings.",
+      });
     } catch {
       setCreationProgress(null);
     }
   };
 
-  useEffect(() => {
-    if (!showSuccessToast) {
-      return;
-    }
-
-    const timeout = window.setTimeout(() => {
-      setShowSuccessToast(false);
-    }, 3000);
-
-    return () => {
-      window.clearTimeout(timeout);
-    };
-  }, [showSuccessToast]);
-
   return (
     <>
-      {showSuccessToast && (
-        <div
-          className="fixed top-4 right-4 z-50 sm:top-6 sm:right-6"
-          aria-live="polite"
-          aria-atomic="true"
-        >
-          <div
-            role="status"
-            className="flex w-[22rem] items-start gap-3 rounded-2xl border border-emerald-500/20 bg-[#111111] px-4 py-3 text-white shadow-[0_10px_30px_rgba(0,0,0,0.35)]"
-          >
-            <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-300">
-              <CheckCircle2 className="h-4 w-4" />
-            </div>
-
-            <div className="min-w-0 flex-1">
-              <p className="text-xs font-medium text-white">
-                Match{multiplier > 1 ? "es" : ""} created successfully
-              </p>
-
-              <p className="mt-1 text-xs text-white/60">
-                {multiplier > 1
-                  ? `${multiplier} match${multiplier > 1 ? "es" : ""} have been added correctly.`
-                  : "The match has been added correctly."}
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setShowSuccessToast(false)}
-              className="shrink-0 text-white/40 transition hover:text-white/75"
-              aria-label="Close notification"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
+      {successToast && (
+        <SuccessToast {...successToast} onClose={() => setSuccessToast(null)} />
       )}
 
       <section

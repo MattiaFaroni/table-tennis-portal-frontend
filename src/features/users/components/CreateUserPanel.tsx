@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
-  CheckCircle2,
   ChevronDown,
   Eye,
   EyeOff,
@@ -12,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 
+import { SuccessToast } from "@/components/common/SuccessToast";
 import { useCreateUser } from "../../rankings/hooks/useCreateUser";
 
 export function CreateUserPanel() {
@@ -19,7 +19,10 @@ export function CreateUserPanel() {
 
   const [open, setOpen] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [showSuccessToast, setShowSuccessToast] = useState(false);
+  const [successToast, setSuccessToast] = useState<{
+    title: string;
+    description: string;
+  } | null>(null);
 
   const [username, setUsername] = useState("");
   const [temporaryPassword, setTemporaryPassword] = useState("");
@@ -54,62 +57,19 @@ export function CreateUserPanel() {
         onSuccess: () => {
           resetForm();
           setOpen(false);
-          setShowSuccessToast(true);
+          setSuccessToast({
+            title: "User created",
+            description: `${username} has been added to the platform.`,
+          });
         },
       }
     );
   };
 
-  useEffect(() => {
-    if (!showSuccessToast) {
-      return;
-    }
-
-    const timeout = window.setTimeout(() => {
-      setShowSuccessToast(false);
-    }, 3000);
-
-    return () => {
-      window.clearTimeout(timeout);
-    };
-  }, [showSuccessToast]);
-
   return (
     <>
-      {showSuccessToast && (
-        <div
-          className="fixed top-4 right-4 z-50 sm:top-6 sm:right-6"
-          aria-live="polite"
-          aria-atomic="true"
-        >
-          <div
-            role="status"
-            className="flex w-[22rem] items-start gap-3 rounded-2xl border border-emerald-500/20 bg-[#111111] px-4 py-3 text-white shadow-[0_10px_30px_rgba(0,0,0,0.35)]"
-          >
-            <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-300">
-              <CheckCircle2 className="h-4 w-4" />
-            </div>
-
-            <div className="min-w-0 flex-1">
-              <p className="text-xs font-medium text-white">
-                User created successfully
-              </p>
-
-              <p className="mt-1 text-xs text-white/60">
-                The new user has been added correctly.
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setShowSuccessToast(false)}
-              className="shrink-0 text-white/40 transition hover:text-white/75"
-              aria-label="Close notification"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
+      {successToast && (
+        <SuccessToast {...successToast} onClose={() => setSuccessToast(null)} />
       )}
 
       <section className="group relative mb-3 overflow-hidden rounded-2xl border border-white/10 bg-[#101112] shadow-[0_12px_36px_rgba(0,0,0,0.2)]">

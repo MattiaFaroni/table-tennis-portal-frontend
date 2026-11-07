@@ -1,7 +1,6 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import {
-  CheckCircle2,
   ChevronDown,
   Search,
   UserRoundCheck,
@@ -9,6 +8,7 @@ import {
   X,
 } from "lucide-react";
 
+import { SuccessToast } from "@/components/common/SuccessToast";
 import { UserAvatar } from "@/features/dashboard/components/UserAvatar";
 import { useToggleUserStatus } from "@/features/users/hooks/useToggleUserStatus";
 import { getAvatar } from "@/lib/avatar";
@@ -29,7 +29,10 @@ type DisabledUsersResponse = {
 
 export function DisabledUsersPanel() {
   const [open, setOpen] = useState(false);
-  const [showSuccessToast, setShowSuccessToast] = useState(false);
+  const [successToast, setSuccessToast] = useState<{
+    title: string;
+    description: string;
+  } | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
 
   const disabledUsersQuery = useDisabledUsers();
@@ -53,21 +56,7 @@ export function DisabledUsersPanel() {
     setOpen((value) => !value);
   };
 
-  useEffect(() => {
-    if (!showSuccessToast) {
-      return;
-    }
-
-    const timeout = window.setTimeout(() => {
-      setShowSuccessToast(false);
-    }, 3000);
-
-    return () => {
-      window.clearTimeout(timeout);
-    };
-  }, [showSuccessToast]);
-
-  const handleEnableUser = (userId: number) => {
+  const handleEnableUser = (userId: number, username: string) => {
     toggleUserStatusMutation.mutate(
       {
         userId,
@@ -75,7 +64,10 @@ export function DisabledUsersPanel() {
       },
       {
         onSuccess: () => {
-          setShowSuccessToast(true);
+          setSuccessToast({
+            title: "User reactivated",
+            description: `${username} can now access the platform again.`,
+          });
         },
       }
     );
@@ -83,40 +75,8 @@ export function DisabledUsersPanel() {
 
   return (
     <>
-      {showSuccessToast && (
-        <div
-          className="fixed top-4 right-4 z-50 sm:top-6 sm:right-6"
-          aria-live="polite"
-          aria-atomic="true"
-        >
-          <div
-            role="status"
-            className="flex w-[22rem] items-start gap-3 rounded-2xl border border-emerald-500/20 bg-[#111111] px-4 py-3 text-white shadow-[0_10px_30px_rgba(0,0,0,0.35)]"
-          >
-            <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-300">
-              <CheckCircle2 className="h-4 w-4" />
-            </div>
-
-            <div className="min-w-0 flex-1">
-              <p className="text-xs font-medium text-white">
-                User re-enabled successfully
-              </p>
-
-              <p className="mt-1 text-xs text-white/60">
-                The user can now log in again.
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setShowSuccessToast(false)}
-              className="shrink-0 text-white/40 transition hover:text-white/75"
-              aria-label="Close notification"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
+      {successToast && (
+        <SuccessToast {...successToast} onClose={() => setSuccessToast(null)} />
       )}
 
       <section className="group relative mb-3 overflow-hidden rounded-2xl border border-white/10 bg-[#101112] shadow-[0_12px_36px_rgba(0,0,0,0.2)]">
@@ -251,7 +211,9 @@ export function DisabledUsersPanel() {
                             <button
                               type="button"
                               disabled={toggleUserStatusMutation.isPending}
-                              onClick={() => handleEnableUser(user.id)}
+                              onClick={() =>
+                                handleEnableUser(user.id, user.username)
+                              }
                               className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.05] px-3 py-1.5 text-xs font-semibold tracking-wide text-white/75 transition-colors hover:border-emerald-200/30 hover:bg-white/[0.09] hover:text-white focus-visible:ring-2 focus-visible:ring-emerald-300/70 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
                             >
                               <UserRoundPlus
