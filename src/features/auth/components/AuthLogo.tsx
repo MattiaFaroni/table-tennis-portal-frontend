@@ -11,7 +11,7 @@ export function AuthLogo() {
         <p className="text-xs font-semibold tracking-[0.06em] text-white">
           Table Tennis Portal
         </p>
-        <p className="mt-0.5 text-[9px] tracking-wide text-white/40 uppercase">
+        <p className="mt-0.5 text-xs tracking-wide text-white/40 uppercase">
           Your game, in focus
         </p>
       </div>

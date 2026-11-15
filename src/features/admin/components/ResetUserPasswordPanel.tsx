@@ -173,7 +173,7 @@ export function ResetUserPasswordPanel() {
               </div>
 
               <div className="min-w-0">
-                <p className="text-[9px] font-semibold tracking-wide text-emerald-200/75 uppercase">
+                <p className="text-xs font-semibold tracking-wide text-emerald-200/75 uppercase">
                   Admin tools
                 </p>
                 <h2 className="mt-0.5 truncate text-sm font-semibold tracking-tight text-white/90">

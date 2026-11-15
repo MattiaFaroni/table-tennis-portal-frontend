@@ -196,12 +196,12 @@ export function RankingsPage() {
             </div>
 
             <div className="min-w-0">
-              <h1 className="mt-0.5 text-sm font-semibold tracking-tight text-white/90">
-                Player rankings
-              </h1>
-              <p className="mt-0.5 text-xs text-white/45">
-                See how players stack up.
+              <p className="text-xs font-semibold tracking-wide text-violet-200/75 uppercase">
+                Leaderboard
               </p>
+              <h1 className="mt-0.5 text-sm font-semibold tracking-tight text-white/90">
+                Rankings
+              </h1>
             </div>
           </div>
 

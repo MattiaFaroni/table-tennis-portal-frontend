@@ -1,6 +1,5 @@
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "@fontsource-variable/geist";
 @import "@fontsource-variable/inter";
 @custom-variant dark (&:where(.dark, .dark *));
 @custom-variant data-open (
@@ -131,7 +130,6 @@
   --color-accent: oklch(60% 0.15 250);
   --color-surface: oklch(98% 0 0);
   --radius-card: 1.25rem;
-  --font-display: "Inter", "SF Pro Display", system-ui, sans-serif;
   --spacing-section: 4rem;
 }
 
@@ -147,6 +145,12 @@
   }
   html {
     @apply font-sans;
+  }
+}
+
+@layer components {
+  .page-title {
+    @apply text-[1.75rem] leading-9 font-bold tracking-tight text-white;
   }
 }
 

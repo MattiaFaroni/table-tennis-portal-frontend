@@ -44,7 +44,7 @@ export function SuccessToast({
         </div>
 
         <div className="min-w-0 flex-1 pt-0.5">
-          <p className="text-[9px] font-semibold tracking-[0.16em] text-emerald-200/75 uppercase">
+          <p className="text-xs font-semibold tracking-[0.16em] text-emerald-200/75 uppercase">
             Completed successfully
           </p>
           <p className="mt-1 text-sm font-semibold text-white">{title}</p>

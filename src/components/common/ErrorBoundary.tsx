@@ -64,9 +64,7 @@ export class ErrorBoundary extends Component<
               <AlertTriangle className="h-6 w-6" />
             </div>
 
-            <h1 className="text-lg font-semibold tracking-tight text-white">
-              Something went wrong
-            </h1>
+            <h1 className="page-title">Something went wrong</h1>
             <p className="mt-1 text-xs text-white/60">
               An unexpected error occurred while rendering this view.
             </p>

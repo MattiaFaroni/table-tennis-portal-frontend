@@ -187,7 +187,7 @@ export function RankingsTable({
                 </div>
 
                 <div className="shrink-0 text-right">
-                  <div className="text-[9px] font-semibold tracking-wide text-white/35 uppercase">
+                  <div className="text-xs font-semibold tracking-wide text-white/35 uppercase">
                     Rating
                   </div>
                   <span className="text-sm font-medium text-white/85 tabular-nums">
@@ -220,7 +220,7 @@ export function RankingsTable({
                   },
                 ].map((stat) => (
                   <div key={stat.label} className="text-center">
-                    <div className="text-[9px] font-semibold tracking-wide text-white/35 uppercase">
+                    <div className="text-xs font-semibold tracking-wide text-white/35 uppercase">
                       {stat.label}
                     </div>
                     <div className={cn("text-xs tabular-nums", stat.className)}>

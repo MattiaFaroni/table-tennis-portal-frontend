@@ -187,12 +187,12 @@ export function UserProfileCard({
             <section className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[1.5rem] border border-violet-400/25 bg-[radial-gradient(ellipse_at_12%_0%,rgba(167,139,250,0.12),transparent_46%),linear-gradient(135deg,#171717_0%,#0f0f0f_62%)] p-3 shadow-[0_0_0_1px_rgba(255,255,255,0.03),0_12px_32px_rgba(0,0,0,0.18)]">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
-                  <h1 className="flex min-w-0 items-center gap-1.5 text-left text-sm font-semibold tracking-tight text-white">
+                  <h2 className="flex min-w-0 items-center gap-1.5 text-left text-sm font-semibold tracking-tight text-white">
                     <span aria-hidden="true" className="shrink-0 text-sm">
                       🏓
                     </span>
                     <span className="truncate">{username || "—"}</span>
-                  </h1>
+                  </h2>
                   <div
                     className="relative mt-3 inline-grid w-fit grid-cols-2 items-center gap-1 rounded-xl border border-white/10 bg-white/5 p-1"
                     aria-label="Match type"
@@ -327,7 +327,7 @@ export function UserProfileCard({
                       {currentLastMatch.teammates &&
                         currentLastMatch.teammates.length > 0 && (
                           <div className="min-w-0 rounded-lg bg-white/[0.03] px-2 py-1.5">
-                            <p className="text-[9px] leading-3 font-medium tracking-wide text-white/40 uppercase">
+                            <p className="text-xs leading-3 font-medium tracking-wide text-white/40 uppercase">
                               Teammate
                             </p>
                             <p className="mt-0.5 truncate text-xs font-medium text-white/80">
@@ -344,7 +344,7 @@ export function UserProfileCard({
                                 "col-span-2"
                             )}
                           >
-                            <p className="text-[9px] leading-3 font-medium tracking-wide text-white/40 uppercase">
+                            <p className="text-xs leading-3 font-medium tracking-wide text-white/40 uppercase">
                               Opponents
                             </p>
                             <p className="mt-0.5 min-w-0 truncate text-xs font-medium text-white/80">
@@ -511,7 +511,7 @@ function InsightRow({
 
   return (
     <div className="min-w-0 px-1.5 py-1.5 sm:px-3">
-      <dt className="text-[9px] leading-3 font-medium tracking-wide break-words text-white/55 uppercase">
+      <dt className="text-xs leading-3 font-medium tracking-wide break-words text-white/55 uppercase">
         {label}
       </dt>
       <dd

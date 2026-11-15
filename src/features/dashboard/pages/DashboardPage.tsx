@@ -170,9 +170,7 @@ export function DashboardPage() {
       <div className="mb-2 rounded-[1.5rem] border border-violet-400/25 bg-[radial-gradient(ellipse_at_12%_0%,rgba(167,139,250,0.12),transparent_46%),linear-gradient(135deg,#171717_0%,#0f0f0f_62%)] p-3 shadow-[0_0_0_1px_rgba(255,255,255,0.03),0_12px_32px_rgba(0,0,0,0.18)]">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0 flex-1">
-            <h1 className="mt-2 text-[1.75rem] leading-9 font-bold tracking-tight text-white">
-              👋 Welcome {username || "—"}
-            </h1>
+            <h1 className="page-title mt-2">👋 Welcome {username || "—"}</h1>
 
             <dl
               aria-label="Player insights"
@@ -315,7 +313,7 @@ function MatchCategoryCard({
         <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-black/25">
           <Icon aria-hidden="true" className="size-4" />
         </span>
-        <h2 className="text-xs font-semibold text-white/90">{title}</h2>
+        <h2 className="text-sm font-semibold text-white/90">{title}</h2>
       </div>
 
       <dl className="mt-2">
@@ -468,7 +466,7 @@ function InsightRow({
 
   return (
     <div className="min-w-0 px-1.5 py-1.5 sm:px-3">
-      <dt className="text-[9px] leading-3 font-medium tracking-wide break-words text-white/55 uppercase">
+      <dt className="text-xs leading-3 font-medium tracking-wide break-words text-white/55 uppercase">
         {label}
       </dt>
       <dd
