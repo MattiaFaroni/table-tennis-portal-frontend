@@ -74,9 +74,12 @@ export function MatchesPage() {
       );
 
       if (pageSizeRef.current !== nextPageSize) {
+        const previousPageSize = pageSizeRef.current;
         pageSizeRef.current = nextPageSize;
         setPageSize(nextPageSize);
-        setPage(0);
+        setPage((currentPage) =>
+          Math.floor((currentPage * previousPageSize) / nextPageSize)
+        );
       }
     };
 
@@ -191,6 +194,27 @@ export function MatchesPage() {
   const currentPageNumber = (pageData?.number ?? page) + 1;
 
   const totalPages = Math.max(1, pageData?.totalPages ?? 1);
+
+  useEffect(() => {
+    if (
+      !pageData ||
+      matchesQuery.isFetching ||
+      matchesQuery.isPlaceholderData
+    ) {
+      return;
+    }
+
+    const lastPage = Math.max(0, totalPages - 1);
+    if (page > lastPage) {
+      setPage(lastPage);
+    }
+  }, [
+    matchesQuery.isFetching,
+    matchesQuery.isPlaceholderData,
+    page,
+    pageData,
+    totalPages,
+  ]);
 
   const handleChangePlayer = (userId: number | null, username?: string) => {
     setSelectedPlayerId(userId);
