@@ -1,9 +1,18 @@
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "shadcn/tailwind.css";
-@import "@fontsource-variable/geist";
 @import "@fontsource-variable/inter";
 @custom-variant dark (&:where(.dark, .dark *));
+@custom-variant data-open (
+  &:where([data-state="open"], [data-open]:not([data-open="false"]))
+);
+@custom-variant data-closed (
+  &:where([data-state="closed"], [data-closed]:not([data-closed="false"]))
+);
+@custom-variant data-active (
+  &:where([data-state="active"], [data-active]:not([data-active="false"]))
+);
+@custom-variant data-horizontal (&:where([data-orientation="horizontal"]));
+@custom-variant data-vertical (&:where([data-orientation="vertical"]));
 
 @theme inline {
   --font-heading: var(--font-sans);
@@ -121,7 +130,6 @@
   --color-accent: oklch(60% 0.15 250);
   --color-surface: oklch(98% 0 0);
   --radius-card: 1.25rem;
-  --font-display: "Inter", "SF Pro Display", system-ui, sans-serif;
   --spacing-section: 4rem;
 }
 
@@ -137,5 +145,71 @@
   }
   html {
     @apply font-sans;
+  }
+}
+
+@layer components {
+  .page-title {
+    @apply text-[1.75rem] leading-9 font-bold tracking-tight text-white;
+  }
+}
+
+@keyframes route-enter {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.route-transition {
+  animation: route-enter 220ms ease-out both;
+}
+
+@keyframes success-toast-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-110%) scale(0.72, 1.2);
+  }
+  62% {
+    opacity: 1;
+    transform: translateY(0.2rem) scale(1.04, 0.94);
+  }
+  82% {
+    transform: translateY(-0.1rem) scale(0.98, 1.02);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes success-toast-exit {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(1rem) scale(0.72, 0.45);
+  }
+}
+
+.success-toast-enter {
+  animation: success-toast-enter 620ms cubic-bezier(0.2, 0.8, 0.25, 1) both;
+}
+
+.success-toast-exit {
+  animation: success-toast-exit 240ms ease-in both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-transition,
+  .success-toast-enter,
+  .success-toast-exit {
+    animation: none;
   }
 }

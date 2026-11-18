@@ -37,7 +37,7 @@ export function UsersPage() {
     <>
       {isAdmin && <CreateUserPanel />}
 
-      <div className="mb-4">
+      <div className="mb-3">
         <UserSearchInput
           users={users}
           selectedUserId={selectedUserId}
@@ -50,21 +50,21 @@ export function UsersPage() {
       </div>
 
       {usersQuery.isLoading ? (
-        <p className="text-sm text-white/60">Loading users…</p>
+        <p className="text-xs text-white/60">Loading users…</p>
       ) : usersQuery.isError ? (
-        <div className="rounded-[1.5rem] border border-red-500/20 bg-red-500/10 p-5 text-sm text-red-300">
+        <div className="rounded-[1.5rem] border border-red-500/20 bg-red-500/10 p-5 text-xs text-red-300">
           Unable to load users.
         </div>
       ) : selectedUserId ==
         null ? null : profileQueryForSelectedUser.isLoading ||
         singleRatingQuery.isLoading ||
         doubleRatingQuery.isLoading ? (
-        <p className="text-sm text-white/60">Loading profile…</p>
+        <p className="text-xs text-white/60">Loading profile…</p>
       ) : profileQueryForSelectedUser.isError ||
         !profileQueryForSelectedUser.data ||
         singleRatingQuery.isError ||
         doubleRatingQuery.isError ? (
-        <div className="rounded-[1.5rem] border border-red-500/20 bg-red-500/10 p-5 text-sm text-red-300">
+        <div className="rounded-[1.5rem] border border-red-500/20 bg-red-500/10 p-5 text-xs text-red-300">
           Unable to load user profile.
         </div>
       ) : (

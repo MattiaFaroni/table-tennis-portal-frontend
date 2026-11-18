@@ -5,9 +5,11 @@ interface AuthHeaderProps {
 
 export function AuthHeader({ title, subtitle }: AuthHeaderProps) {
   return (
-    <div className="mb-10 text-center">
-      <h1 className="text-4xl font-semibold tracking-tight">{title}</h1>
-      {subtitle && <p className="mt-3 text-sm text-white/55">{subtitle}</p>}
+    <div className="text-left">
+      <h1 className="page-title">{title}</h1>
+      {subtitle && (
+        <p className="mt-2 text-sm leading-5 text-white/55">{subtitle}</p>
+      )}
     </div>
   );
 }

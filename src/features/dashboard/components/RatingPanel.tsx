@@ -1,4 +1,5 @@
 import {
+  CartesianGrid,
   Line,
   LineChart,
   ResponsiveContainer,
@@ -6,8 +7,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-
-import { EmptyChart } from "./EmptyChart";
+import { ArrowDown, CircleDot, Trophy } from "lucide-react";
 
 interface RatingPoint {
   playedAt: string;
@@ -17,6 +17,7 @@ interface RatingPoint {
 
 interface RatingPanelProps {
   title: string;
+  tone: "amber" | "sky";
   current: number;
   peak: number;
   lowest?: number;
@@ -42,13 +43,33 @@ function formatAxisDate(timestamp: number) {
   });
 }
 
+function formatEmptyAxisDate(timestamp: number) {
+  return new Date(timestamp).toLocaleDateString(undefined, {
+    day: "numeric",
+    month: "short",
+  });
+}
+
 export function RatingPanel({
   title,
+  tone,
   current,
   peak,
   lowest,
   points,
 }: RatingPanelProps) {
+  const toneStyles = {
+    amber: {
+      accent: "#fbbf24",
+      panel:
+        "border-amber-400/20 bg-[linear-gradient(145deg,rgba(251,191,36,0.08),#0f0f0f_42%)]",
+    },
+    sky: {
+      accent: "#38bdf8",
+      panel:
+        "border-sky-400/20 bg-[linear-gradient(145deg,rgba(56,189,248,0.08),#0f0f0f_42%)]",
+    },
+  }[tone];
   const hasData = Boolean(points && points.length > 0);
 
   const chartData =
@@ -64,7 +85,8 @@ export function RatingPanel({
     : current;
   const lowestValue = lowest ?? calculatedLowest;
 
-  let yDomain: [number, number] | undefined;
+  let yDomain: [number, number];
+  let yTicks: number[] | undefined;
 
   if (hasData) {
     const ratings = chartData.map((d) => d.ratingAfter);
@@ -78,120 +100,175 @@ export function RatingPanel({
     const yMax = Math.ceil(maxRating + padding);
 
     yDomain = [yMin, yMax];
+  } else {
+    yDomain = [900, 1100];
+    yTicks = [900, 950, 1000, 1050, 1100];
   }
+  const now = new Date();
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+  const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+  const xDomain: ["dataMin", "dataMax"] | [number, number] = hasData
+    ? ["dataMin", "dataMax"]
+    : [monthStart.getTime(), monthEnd.getTime()];
+  const xTicks = hasData
+    ? undefined
+    : [...new Set([1, 8, 15, 22, monthEnd.getDate()])].map((day) =>
+        new Date(now.getFullYear(), now.getMonth(), day).getTime()
+      );
+  const renderData = hasData
+    ? chartData
+    : [
+        {
+          timestamp: (monthStart.getTime() + monthEnd.getTime()) / 2,
+          ratingAfter: 1000,
+          matchesInBucket: 0,
+          dateLabel: "",
+        },
+      ];
 
   return (
-    <section className="rounded-[1.5rem] border border-white/10 bg-[#0f0f0f] p-5 shadow-[0_0_0_1px_rgba(255,255,255,0.03)]">
-      <p className="text-xs text-white/50">Rating chart</p>
+    <section
+      className={`rounded-[1.5rem] border p-5 shadow-[0_0_0_1px_rgba(255,255,255,0.03)] ${toneStyles.panel}`}
+    >
+      <div className="flex h-6 items-center justify-between">
+        <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
+          <span
+            aria-hidden="true"
+            className="h-4 w-1 rounded-full"
+            style={{ backgroundColor: toneStyles.accent }}
+          />
+          {title}
+        </h2>
+      </div>
 
-      <h2 className="mt-1 text-xs font-semibold text-white/90">{title}</h2>
+      <div className="mt-2 p-4">
+        <div className="grid grid-cols-3 border-y border-white/10">
+          <div className="h-[3.75rem] py-2">
+            <p className="flex items-center gap-1.5 text-[10px] leading-3 font-medium tracking-wide text-white/55 uppercase">
+              <CircleDot
+                aria-hidden="true"
+                className="size-3"
+                style={{ color: toneStyles.accent }}
+              />
+              Current
+            </p>
 
-      <div className="mt-4 rounded-[1.25rem] border border-white/10 bg-[#111111] p-4">
-        <div className="grid grid-cols-3 gap-3">
-          <div className="rounded-2xl bg-white/5 p-3">
-            <p className="text-xs text-white/50">Current</p>
-
-            <p className="mt-1 text-xs font-semibold text-white/90">
+            <p
+              className="mt-1 text-lg leading-6 font-semibold tabular-nums"
+              style={{ color: toneStyles.accent }}
+            >
               {current}
             </p>
           </div>
 
-          <div className="rounded-2xl bg-white/5 p-3">
-            <p className="text-xs text-white/50">Peak</p>
+          <div className="h-[3.75rem] border-l border-white/10 px-3 py-2">
+            <p className="flex items-center gap-1.5 text-[10px] leading-3 font-medium tracking-wide text-white/55 uppercase">
+              <Trophy aria-hidden="true" className="size-3 text-white/35" />
+              Peak
+            </p>
 
-            <p className="mt-1 text-xs font-semibold text-white/90">{peak}</p>
+            <p className="mt-1 text-lg leading-6 font-semibold text-white tabular-nums">
+              {peak}
+            </p>
           </div>
 
-          <div className="rounded-2xl bg-white/5 p-3">
-            <p className="text-xs text-white/50">Lowest</p>
+          <div className="h-[3.75rem] border-l border-white/10 px-3 py-2">
+            <p className="flex items-center gap-1.5 text-[10px] leading-3 font-medium tracking-wide text-white/55 uppercase">
+              <ArrowDown aria-hidden="true" className="size-3 text-white/35" />
+              Lowest
+            </p>
 
-            <p className="mt-1 text-xs font-semibold text-white/90">
+            <p className="mt-1 text-lg leading-6 font-semibold text-white tabular-nums">
               {lowestValue}
             </p>
           </div>
         </div>
 
-        <div className="mt-3 rounded-[1.25rem] border border-white/10 bg-[#151515] p-3">
-          {hasData ? (
-            <ResponsiveContainer width="100%" height={190}>
-              <LineChart
-                data={chartData}
-                margin={{
-                  left: 0,
-                  right: 0,
-                  top: 10,
-                  bottom: 0,
+        <div className="mt-3 pt-3">
+          <ResponsiveContainer width="100%" height={190}>
+            <LineChart
+              data={renderData}
+              margin={{
+                left: 0,
+                right: 0,
+                top: 10,
+                bottom: 0,
+              }}
+            >
+              <CartesianGrid
+                vertical={false}
+                stroke="rgba(255,255,255,0.06)"
+                strokeDasharray="3 5"
+              />
+              <XAxis
+                dataKey="timestamp"
+                type="number"
+                domain={xDomain}
+                ticks={xTicks}
+                tickFormatter={hasData ? formatAxisDate : formatEmptyAxisDate}
+                tick={{
+                  fill: "#888",
+                  fontSize: 11,
                 }}
-              >
-                <XAxis
-                  dataKey="timestamp"
-                  type="number"
-                  domain={["dataMin", "dataMax"]}
-                  tickFormatter={formatAxisDate}
-                  tick={{
-                    fill: "#888",
-                    fontSize: 11,
-                  }}
-                  tickLine={false}
-                  axisLine={{
-                    stroke: "#333",
-                  }}
-                />
+                tickLine={false}
+                axisLine={{
+                  stroke: "#333",
+                }}
+              />
 
-                <YAxis
-                  dataKey="ratingAfter"
-                  domain={yDomain}
-                  tick={{
-                    fill: "#888",
-                    fontSize: 11,
-                  }}
-                  tickLine={false}
-                  axisLine={{
-                    stroke: "#333",
-                  }}
-                  width={40}
-                />
+              <YAxis
+                dataKey="ratingAfter"
+                domain={yDomain}
+                ticks={yTicks}
+                tick={{
+                  fill: "#888",
+                  fontSize: 11,
+                }}
+                tickLine={false}
+                axisLine={{
+                  stroke: "#333",
+                }}
+                width={40}
+              />
 
-                <Tooltip
-                  formatter={(value) => [`${value}`, "Rating"]}
-                  labelFormatter={(_label, payload) => {
-                    const point = payload?.[0]?.payload as
-                      | {
-                          dateLabel?: string;
-                          matchesInBucket?: number;
-                        }
-                      | undefined;
+              <Tooltip
+                formatter={(value) => [`${value}`, "Rating"]}
+                labelFormatter={(_label, payload) => {
+                  const point = payload?.[0]?.payload as
+                    | {
+                        dateLabel?: string;
+                        matchesInBucket?: number;
+                      }
+                    | undefined;
 
-                    if (!point) {
-                      return "";
-                    }
+                  if (!point) {
+                    return "";
+                  }
 
-                    return `${point.dateLabel ?? ""} · ${point.matchesInBucket ?? 0} matches`;
-                  }}
-                  contentStyle={{
-                    backgroundColor: "#111",
-                    borderRadius: 12,
-                    border: "1px solid rgba(255,255,255,0.12)",
-                    padding: "8px 10px",
-                    fontSize: 11,
-                    color: "#fff",
-                  }}
-                />
+                  return `${point.dateLabel ?? ""} · ${point.matchesInBucket ?? 0} matches`;
+                }}
+                contentStyle={{
+                  backgroundColor: "#111",
+                  borderRadius: 12,
+                  border: `1px solid ${toneStyles.accent}55`,
+                  padding: "8px 10px",
+                  fontSize: 11,
+                  color: "#fff",
+                }}
+              />
 
-                <Line
-                  type="monotone"
-                  dataKey="ratingAfter"
-                  stroke="#ffffff"
-                  strokeWidth={2.5}
-                  dot={false}
-                  activeDot={false}
-                  isAnimationActive={false}
-                />
-              </LineChart>
-            </ResponsiveContainer>
-          ) : (
-            <EmptyChart />
-          )}
+              <Line
+                type="monotone"
+                dataKey="ratingAfter"
+                stroke={toneStyles.accent}
+                strokeWidth={2}
+                dot={false}
+                activeDot={false}
+                isAnimationActive={false}
+                hide={!hasData}
+              />
+            </LineChart>
+          </ResponsiveContainer>
         </div>
       </div>
     </section>

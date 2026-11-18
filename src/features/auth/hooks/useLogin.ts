@@ -30,7 +30,6 @@ export function useLogin() {
 
         navigate("/auth/change-password", {
           replace: true,
-          state: { username },
         });
         return;
       }

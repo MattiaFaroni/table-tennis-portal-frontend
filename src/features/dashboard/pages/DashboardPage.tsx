@@ -1,10 +1,6 @@
 import { uploadAvatar } from "@/api/users.api";
-import { cn } from "@/lib/utils";
-import { StatCard } from "../components/StatCard";
-import { MetricCard } from "../components/MetricCard";
 import { RatingPanel } from "../components/RatingPanel";
 import { UserAvatar } from "../components/UserAvatar";
-
 import { useMyProfile } from "../hooks/useMyProfile";
 import { useMyRatingChart } from "../hooks/useMyRatingChart";
 
@@ -14,10 +10,13 @@ import {
 } from "../hooks/aggregateRatingPoints";
 import { getAvatar } from "@/lib/avatar";
 import {
+  BarChart3,
   Flame,
   Minus,
   TrendingDown,
   TrendingUp,
+  Users,
+  UserRound,
   type LucideIcon,
 } from "lucide-react";
 
@@ -167,77 +166,80 @@ export function DashboardPage() {
 
   return (
     <>
-      {/* Profile and overview */}
-      <div className="mb-4 rounded-[1.5rem] border border-white/10 bg-[#0f0f0f] p-5 shadow-[0_0_0_1px_rgba(255,255,255,0.03)]">
+      {/* Player profile */}
+      <div className="mb-2 rounded-[1.5rem] border border-violet-400/25 bg-[radial-gradient(ellipse_at_12%_0%,rgba(167,139,250,0.12),transparent_46%),linear-gradient(135deg,#171717_0%,#0f0f0f_62%)] p-3 shadow-[0_0_0_1px_rgba(255,255,255,0.03),0_12px_32px_rgba(0,0,0,0.18)]">
         <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="text-xs text-white/40">Overview</p>
+          <div className="min-w-0 flex-1">
+            <h1 className="page-title mt-2">👋 Welcome {username || "—"}</h1>
 
-            <h1 className="mt-1 text-3xl font-semibold text-white">
-              {username || "—"}
-            </h1>
-
-            <div className="mt-4 flex flex-wrap gap-2">
-              <InsightBadge
+            <dl
+              aria-label="Player insights"
+              className="mt-5 grid grid-cols-4 border-y border-white/10 [&>div+div]:border-l [&>div+div]:border-white/10"
+            >
+              <InsightRow
                 label="Single win streak"
                 value={getStreakValue(singleStreak)}
                 icon={getStreakIcon(singleStreak)}
                 tone={getStreakTone(singleStreak)}
               />
-              <InsightBadge
+              <InsightRow
                 label="Single weekly Elo"
                 value={singleWeeklyEloLabel}
                 icon={getWeeklyEloIcon(singleWeeklyElo)}
                 tone={getWeeklyEloTone(singleWeeklyElo)}
               />
-              <InsightBadge
+              <InsightRow
                 label="Double win streak"
                 value={getStreakValue(doubleStreak)}
                 icon={getStreakIcon(doubleStreak)}
                 tone={getStreakTone(doubleStreak)}
               />
-              <InsightBadge
+              <InsightRow
                 label="Double weekly Elo"
                 value={doubleWeeklyEloLabel}
                 icon={getWeeklyEloIcon(doubleWeeklyElo)}
                 tone={getWeeklyEloTone(doubleWeeklyElo)}
               />
-            </div>
+            </dl>
           </div>
 
           <UserAvatar
             username={username || "user"}
             avatar={avatar}
-            size="xl"
+            size="2xl"
+            shape="rounded"
+            framed
             onUpload={handleUploadAvatar}
           />
         </div>
-
-        <div className="mt-5 grid gap-3 sm:grid-cols-2">
-          <StatCard title="Single Elo" value={singleElo} />
-
-          <StatCard title="Double Elo" value={doubleElo} />
-        </div>
       </div>
 
-      {/* Main metrics */}
-      <div className="mb-4 grid gap-4 md:grid-cols-3">
-        <MetricCard
-          title="Total matches"
-          value={totalMatches}
-          footer={`${totalSingleMatches} S / ${totalDoubleMatches} D`}
+      <div className="mb-2 grid items-stretch gap-2 md:grid-cols-3">
+        <MatchCategoryCard
+          title="Single"
+          icon={UserRound}
+          tone="amber"
+          elo={singleElo}
+          matches={totalSingleMatches}
+          wins={singleWins}
+          winRate={singleWinRate}
         />
-
-        <MetricCard
-          title="Single wins"
-          value={singleWins}
-          footer={`${singleWinRate.toFixed(0)}% win rate`}
+        <MatchCategoryCard
+          title="General matches"
+          icon={BarChart3}
+          tone="violet"
+          total={totalMatches}
+          singles={totalSingleMatches}
+          doubles={totalDoubleMatches}
         />
-
-        <MetricCard
-          title="Double wins"
-          value={doubleWins}
-          footer={`${doubleWinRate.toFixed(0)}% win rate`}
+        <MatchCategoryCard
+          title="Double"
+          icon={Users}
+          tone="sky"
+          elo={doubleElo}
+          matches={totalDoubleMatches}
+          wins={doubleWins}
+          winRate={doubleWinRate}
         />
       </div>
 
@@ -245,6 +247,7 @@ export function DashboardPage() {
       <div className="grid gap-4 lg:grid-cols-2">
         <RatingPanel
           title="Single rating"
+          tone="amber"
           current={singleCurrent}
           peak={singlePeak}
           lowest={singleLowest}
@@ -253,6 +256,7 @@ export function DashboardPage() {
 
         <RatingPanel
           title="Double rating"
+          tone="sky"
           current={doubleCurrent}
           peak={doublePeak}
           lowest={doubleLowest}
@@ -267,6 +271,96 @@ export function DashboardPage() {
         </p>
       )}
     </>
+  );
+}
+
+function MatchCategoryCard({
+  title,
+  icon: Icon,
+  tone,
+  elo,
+  matches,
+  wins,
+  winRate,
+  total,
+  singles,
+  doubles,
+}: {
+  title: string;
+  icon: LucideIcon;
+  tone: "amber" | "sky" | "violet";
+  elo?: number;
+  matches?: number;
+  wins?: number;
+  winRate?: number;
+  total?: number;
+  singles?: number;
+  doubles?: number;
+}) {
+  const toneClasses = {
+    amber:
+      "border-amber-400/25 bg-gradient-to-br from-amber-400/10 via-[#0f0f0f] to-[#0f0f0f] text-amber-200",
+    sky: "border-sky-400/25 bg-gradient-to-br from-sky-400/10 via-[#0f0f0f] to-[#0f0f0f] text-sky-200",
+    violet:
+      "border-violet-400/25 bg-gradient-to-br from-violet-400/10 via-[#0f0f0f] to-[#0f0f0f] text-violet-200",
+  } as const;
+
+  return (
+    <section
+      className={`flex h-full flex-col rounded-[1.5rem] border p-3 shadow-[0_0_0_1px_rgba(255,255,255,0.03)] ${toneClasses[tone]}`}
+    >
+      <div className="flex items-center gap-3">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-black/25">
+          <Icon aria-hidden="true" className="size-4" />
+        </span>
+        <h2 className="text-sm font-semibold text-white/90">{title}</h2>
+      </div>
+
+      <dl className="mt-2">
+        {total !== undefined ? (
+          <>
+            <MatchStatRow label="Total matches" value={total} prominent />
+            <MatchStatRow label="Single" value={singles ?? 0} />
+            <MatchStatRow label="Double" value={doubles ?? 0} />
+          </>
+        ) : (
+          <>
+            <MatchStatRow label="Elo" value={elo ?? 0} prominent />
+            <MatchStatRow label="Matches" value={matches ?? 0} />
+            <MatchStatRow label="Wins" value={wins ?? 0} />
+            <MatchStatRow
+              label="Win rate"
+              value={`${(winRate ?? 0).toFixed(0)}%`}
+            />
+          </>
+        )}
+      </dl>
+    </section>
+  );
+}
+
+function MatchStatRow({
+  label,
+  value,
+  prominent = false,
+}: {
+  label: string;
+  value: string | number;
+  prominent?: boolean;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-3 border-b border-white/10 py-1.5 last:border-0">
+      <dt className="text-xs text-white/55">{label}</dt>
+      <dd
+        className={
+          prominent
+            ? "text-lg font-semibold text-white"
+            : "text-sm font-medium text-white/90"
+        }
+      >
+        {value}
+      </dd>
+    </div>
   );
 }
 
@@ -351,7 +445,7 @@ function getStreak(points: RatingPoint[]) {
 
 type BadgeTone = "win" | "loss" | "positive" | "negative" | "neutral";
 
-function InsightBadge({
+function InsightRow({
   label,
   value,
   icon: Icon,
@@ -363,30 +457,25 @@ function InsightBadge({
   tone: BadgeTone;
 }) {
   const toneClasses: Record<BadgeTone, string> = {
-    win: "border-amber-300/20 bg-gradient-to-br from-amber-400/20 to-orange-500/10 text-amber-100",
-    loss: "border-rose-300/20 bg-gradient-to-br from-rose-500/20 to-red-500/10 text-rose-100",
-    positive:
-      "border-emerald-300/20 bg-gradient-to-br from-emerald-400/20 to-teal-500/10 text-emerald-100",
-    negative:
-      "border-rose-300/20 bg-gradient-to-br from-rose-500/20 to-red-500/10 text-rose-100",
-    neutral: "border-white/10 bg-white/[0.04] text-white/70",
+    win: "text-amber-200",
+    loss: "text-rose-200",
+    positive: "text-emerald-200",
+    negative: "text-rose-200",
+    neutral: "text-white/70",
   };
 
   return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-2 rounded-xl border px-3 py-2 shadow-sm",
-        toneClasses[tone]
-      )}
-    >
-      <Icon aria-hidden="true" className="size-4 shrink-0" />
-      <span className="flex flex-col leading-tight">
-        <span className="text-[10px] font-medium tracking-wide uppercase opacity-70">
-          {label}
-        </span>
-        <span className="mt-0.5 text-xs font-semibold">{value}</span>
-      </span>
-    </span>
+    <div className="min-w-0 px-1.5 py-1.5 sm:px-3">
+      <dt className="text-xs leading-3 font-medium tracking-wide break-words text-white/55 uppercase">
+        {label}
+      </dt>
+      <dd
+        className={`mt-1 flex min-w-0 items-center gap-1 text-xs leading-4 font-semibold tabular-nums ${toneClasses[tone]}`}
+      >
+        <Icon aria-hidden="true" className="size-3 shrink-0" />
+        <span className="min-w-0 break-words">{value}</span>
+      </dd>
+    </div>
   );
 }
 
@@ -395,8 +484,15 @@ function getStreakValue(streak: { type: StreakType; count: number }) {
     return "No streak";
   }
 
-  const resultLabel = streak.type === "WIN" ? "win" : "loss";
-  return `${streak.count} ${resultLabel}${streak.count === 1 ? "" : "s"}`;
+  const resultLabel =
+    streak.type === "WIN"
+      ? streak.count === 1
+        ? "win"
+        : "wins"
+      : streak.count === 1
+        ? "loss"
+        : "losses";
+  return `${streak.count} ${resultLabel}`;
 }
 
 function getStreakIcon(streak: { type: StreakType; count: number }) {

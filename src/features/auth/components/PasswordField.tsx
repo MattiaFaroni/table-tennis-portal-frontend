@@ -11,8 +11,8 @@ export function PasswordField({ label, id, ...props }: PasswordFieldProps) {
   const [showPassword, setShowPassword] = useState(false);
 
   return (
-    <div className="space-y-2">
-      <label htmlFor={id} className="text-xs font-medium text-white/90">
+    <div className="space-y-1">
+      <label htmlFor={id} className="block text-xs font-medium text-white/70">
         {label}
       </label>
 
@@ -21,13 +21,13 @@ export function PasswordField({ label, id, ...props }: PasswordFieldProps) {
           id={id}
           type={showPassword ? "text" : "password"}
           {...props}
-          className="h-12 w-full rounded-2xl border border-white/8 bg-[#121212] px-4 pr-12 text-xs text-white transition outline-none placeholder:text-white/35 focus:border-white/20 focus:bg-[#141414]"
+          className="h-10 w-full rounded-xl border border-white/10 bg-black/25 px-3 pr-12 text-xs text-white transition placeholder:text-white/30 hover:border-white/15 hover:bg-white/[0.06] focus:border-violet-300/50 focus:bg-white/[0.06] focus:ring-2 focus:ring-violet-300/10 focus:outline-none"
         />
 
         <button
           type="button"
           onClick={() => setShowPassword((value) => !value)}
-          className="absolute top-1/2 right-4 -translate-y-1/2 text-white/45 transition hover:text-white/80"
+          className="absolute top-1/2 right-3 -translate-y-1/2 text-white/45 transition hover:text-white/80"
           aria-label={showPassword ? "Hide password" : "Show password"}
         >
           {showPassword ? (
