@@ -318,7 +318,7 @@ export function MatchesPage() {
 
       {showHeadToHead && headToHeadQuery.isPending && (
         <div className="mt-4 mb-2 flex items-center gap-2">
-          <div className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-white/50">
+          <div className="inline-flex items-center rounded-lg border border-white/[0.07] bg-white/[0.025] px-2.5 py-1 text-[10px] font-medium text-white/50">
             Loading head-to-head…
           </div>
         </div>
@@ -326,7 +326,7 @@ export function MatchesPage() {
 
       {showHeadToHead && headToHeadQuery.isError && (
         <div className="mt-4 mb-2 flex items-center gap-2">
-          <div className="rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-1.5 text-xs text-red-300">
+          <div className="inline-flex items-center rounded-lg border border-rose-400/20 bg-rose-400/[0.06] px-2.5 py-1 text-[10px] font-medium text-rose-300">
             Unable to load head-to-head statistics.
           </div>
         </div>
@@ -334,9 +334,12 @@ export function MatchesPage() {
 
       {showHeadToHead && headToHeadQuery.isSuccess && (
         <div className="mt-4 mb-2 flex items-center gap-2">
-          <div className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-white/70">
-            {headToHeadWins} Wins · {headToHeadLosses} Losses ·{" "}
-            {headToHeadWinRate}% Win rate
+          <div className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.07] bg-white/[0.025] px-2.5 py-1 text-[10px] font-semibold text-white/85 tabular-nums">
+            <span className="text-emerald-400">{headToHeadWins} Wins</span>
+            <span className="text-white/25">·</span>
+            <span className="text-rose-400">{headToHeadLosses} Losses</span>
+            <span className="text-white/25">·</span>
+            <span>{headToHeadWinRate}% Win rate</span>
           </div>
         </div>
       )}

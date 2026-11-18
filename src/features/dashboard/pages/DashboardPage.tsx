@@ -484,8 +484,15 @@ function getStreakValue(streak: { type: StreakType; count: number }) {
     return "No streak";
   }
 
-  const resultLabel = streak.type === "WIN" ? "win" : "loss";
-  return `${streak.count} ${resultLabel}${streak.count === 1 ? "" : "s"}`;
+  const resultLabel =
+    streak.type === "WIN"
+      ? streak.count === 1
+        ? "win"
+        : "wins"
+      : streak.count === 1
+        ? "loss"
+        : "losses";
+  return `${streak.count} ${resultLabel}`;
 }
 
 function getStreakIcon(streak: { type: StreakType; count: number }) {
