@@ -22,14 +22,14 @@ export const login = async (username: string, password: string) => {
 export const logout = () =>
   apiClient.POST("/api/auth/logout", {
     params: {
-      cookie: { refreshToken: null as unknown as string },
+      cookie: { refreshToken: "" },
     },
   });
 
 export const refreshToken = () =>
   apiClient.POST("/api/auth/refresh", {
     params: {
-      cookie: { refreshToken: null as unknown as string },
+      cookie: { refreshToken: "" },
     },
   });
 

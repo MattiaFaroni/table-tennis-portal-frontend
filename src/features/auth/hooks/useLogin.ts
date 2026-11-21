@@ -10,7 +10,6 @@ interface LoginVariables {
 
 interface AuthResponse {
   accessToken: string;
-  refreshToken: string;
   firstLogin: boolean;
 }
 

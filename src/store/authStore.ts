@@ -15,12 +15,21 @@ interface AuthState {
   setToken: (token: string) => void;
   setSession: (payload: { user: AuthUser; accessToken: string }) => void;
   clearSession: () => void;
+  finishHydration: () => void;
   hydrate: () => void;
 }
 
-const STORAGE_KEY = "auth_state";
+const LEGACY_STORAGE_KEY = "auth_state";
 
-export const useAuthStore = create<AuthState>((set, get) => ({
+function removeLegacyAuthState() {
+  try {
+    localStorage.removeItem(LEGACY_STORAGE_KEY);
+  } catch (error) {
+    console.warn("Unable to remove legacy authentication state.", error);
+  }
+}
+
+export const useAuthStore = create<AuthState>((set) => ({
   user: null,
   accessToken: null,
   isAuthenticated: false,
@@ -28,15 +37,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   setToken: (token) => {
     set({ accessToken: token });
-
-    const current = get();
-    const toSave = {
-      accessToken: token,
-      user: current.user,
-      isAuthenticated: current.isAuthenticated,
-    };
-
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
   },
 
   setSession: ({ user, accessToken }) => {
@@ -46,11 +46,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       isAuthenticated: true,
       isHydrated: true,
     });
-
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({ user, accessToken, isAuthenticated: true })
-    );
   },
 
   clearSession: () => {
@@ -61,31 +56,20 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       isHydrated: true,
     });
 
-    localStorage.removeItem(STORAGE_KEY);
+    removeLegacyAuthState();
+  },
+
+  finishHydration: () => {
+    set({ isHydrated: true });
   },
 
   hydrate: () => {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      set({ isHydrated: true });
-      return;
-    }
-
-    try {
-      const parsed = JSON.parse(raw) as {
-        user?: AuthUser;
-        accessToken?: string;
-        isAuthenticated?: boolean;
-      };
-
-      set({
-        user: parsed.user ?? null,
-        accessToken: parsed.accessToken ?? null,
-        isAuthenticated: parsed.isAuthenticated ?? false,
-        isHydrated: true,
-      });
-    } catch {
-      set({ isHydrated: true });
-    }
+    set({
+      user: null,
+      accessToken: null,
+      isAuthenticated: false,
+      isHydrated: false,
+    });
+    removeLegacyAuthState();
   },
 }));

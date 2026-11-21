@@ -11,6 +11,8 @@ import { AuthCard } from "../components/AuthCard";
 import { PasswordField } from "../components/PasswordField";
 import { PrimaryButton } from "../components/PrimaryButton";
 import { useChangePassword } from "../hooks/useChangePassword";
+import { useAuthStore } from "@/store/authStore";
+import { queryClient } from "@/lib/queryClient";
 
 export function ChangePasswordPage() {
   const [currentPassword, setCurrentPassword] = useState("");
@@ -31,6 +33,8 @@ export function ChangePasswordPage() {
       },
       {
         onSuccess: () => {
+          useAuthStore.getState().clearSession();
+          queryClient.clear();
           navigate("/login", {
             replace: true,
           });

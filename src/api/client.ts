@@ -11,14 +11,40 @@ export const apiClient = createClient<paths>({
 });
 
 let isRedirectingToLogin = false;
+let refreshPromise: Promise<string | null> | null = null;
+const retryRequests = new WeakMap<Request, Request>();
 
 function isAuthEndpoint(url: string) {
   const requestUrl = new URL(url, window.location.origin);
 
   return (
-    requestUrl.pathname.includes("/api/auth/login") ||
-    requestUrl.pathname.includes("/api/auth/refresh")
+    requestUrl.pathname.endsWith("/api/auth/login") ||
+    requestUrl.pathname.endsWith("/api/auth/refresh") ||
+    requestUrl.pathname.endsWith("/api/auth/logout")
   );
+}
+
+function refreshAccessToken() {
+  if (!refreshPromise) {
+    refreshPromise = (async () => {
+      const { data, error } = await apiClient.POST("/api/auth/refresh", {
+        params: {
+          cookie: { refreshToken: "" },
+        },
+      });
+
+      if (error || !data?.accessToken) {
+        return null;
+      }
+
+      useAuthStore.getState().setToken(data.accessToken);
+      return data.accessToken;
+    })().finally(() => {
+      refreshPromise = null;
+    });
+  }
+
+  return refreshPromise;
 }
 
 function handleExpiredSession() {
@@ -46,34 +72,41 @@ apiClient.use({
       request.headers.set("Authorization", `Bearer ${token}`);
     }
 
+    retryRequests.set(request, request.clone());
+
     return request;
   },
 
   async onResponse({ request, response }) {
-    if (response.status !== 401 && response.status !== 403) {
+    if (response.status !== 401 || isAuthEndpoint(request.url)) {
       return response;
     }
 
-    if (isAuthEndpoint(request.url)) {
+    const currentToken = useAuthStore.getState().accessToken;
+    const requestToken = request.headers.get("Authorization");
+    const accessToken =
+      currentToken && requestToken !== `Bearer ${currentToken}`
+        ? currentToken
+        : await refreshAccessToken();
+
+    if (!accessToken) {
+      handleExpiredSession();
       return response;
     }
 
-    handleExpiredSession();
-
-    return response;
-  },
-
-  async onError({ request, error }) {
-    const status = error instanceof Response ? error.status : undefined;
-
-    if (status !== 401 && status !== 403) {
-      return;
+    const retryRequest = retryRequests.get(request);
+    if (!retryRequest) {
+      handleExpiredSession();
+      return response;
     }
 
-    if (isAuthEndpoint(request.url)) {
-      return;
+    retryRequest.headers.set("Authorization", `Bearer ${accessToken}`);
+    const retryResponse = await fetch(retryRequest);
+
+    if (retryResponse.status === 401) {
+      handleExpiredSession();
     }
 
-    handleExpiredSession();
+    return retryResponse;
   },
 });
