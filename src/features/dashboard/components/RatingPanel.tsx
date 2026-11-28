@@ -1,7 +1,8 @@
 import {
+  Area,
+  AreaChart,
   CartesianGrid,
-  Line,
-  LineChart,
+  ReferenceDot,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -79,6 +80,8 @@ export function RatingPanel({
       matchesInBucket: point.matchesInBucket,
       dateLabel: formatDate(point.playedAt),
     })) ?? [];
+  const latestPoint = chartData.at(-1);
+  const gradientId = `rating-fill-${tone}`;
 
   const calculatedLowest = hasData
     ? Math.min(...chartData.map((d) => d.ratingAfter), current)
@@ -184,9 +187,9 @@ export function RatingPanel({
           </div>
         </div>
 
-        <div className="mt-3 pt-3">
+        <div className="relative mt-3 pt-3">
           <ResponsiveContainer width="100%" height={190}>
-            <LineChart
+            <AreaChart
               data={renderData}
               margin={{
                 left: 0,
@@ -195,6 +198,25 @@ export function RatingPanel({
                 bottom: 0,
               }}
             >
+              <defs>
+                <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+                  <stop
+                    offset="0%"
+                    stopColor={toneStyles.accent}
+                    stopOpacity={0.28}
+                  />
+                  <stop
+                    offset="78%"
+                    stopColor={toneStyles.accent}
+                    stopOpacity={0.04}
+                  />
+                  <stop
+                    offset="100%"
+                    stopColor={toneStyles.accent}
+                    stopOpacity={0}
+                  />
+                </linearGradient>
+              </defs>
               <CartesianGrid
                 vertical={false}
                 stroke="rgba(255,255,255,0.06)"
@@ -232,6 +254,7 @@ export function RatingPanel({
               />
 
               <Tooltip
+                cursor={{ stroke: toneStyles.accent, strokeOpacity: 0.28 }}
                 formatter={(value) => [`${value}`, "Rating"]}
                 labelFormatter={(_label, payload) => {
                   const point = payload?.[0]?.payload as
@@ -257,18 +280,42 @@ export function RatingPanel({
                 }}
               />
 
-              <Line
+              <Area
                 type="monotone"
                 dataKey="ratingAfter"
                 stroke={toneStyles.accent}
-                strokeWidth={2}
+                strokeWidth={2.5}
+                fill={`url(#${gradientId})`}
                 dot={false}
-                activeDot={false}
+                activeDot={{
+                  r: 4,
+                  fill: toneStyles.accent,
+                  stroke: "#111",
+                  strokeWidth: 2,
+                }}
                 isAnimationActive={false}
                 hide={!hasData}
               />
-            </LineChart>
+              {latestPoint && (
+                <ReferenceDot
+                  x={latestPoint.timestamp}
+                  y={latestPoint.ratingAfter}
+                  r={4}
+                  fill={toneStyles.accent}
+                  stroke="#111"
+                  strokeWidth={2}
+                  ifOverflow="extendDomain"
+                />
+              )}
+            </AreaChart>
           </ResponsiveContainer>
+          {!hasData && (
+            <div className="pointer-events-none absolute inset-3 flex items-end justify-center pb-8">
+              <span className="rounded-full border border-white/10 bg-[#111]/90 px-3 py-1.5 text-[11px] text-white/50 shadow-lg backdrop-blur-sm">
+                No rating data yet
+              </span>
+            </div>
+          )}
         </div>
       </div>
     </section>
