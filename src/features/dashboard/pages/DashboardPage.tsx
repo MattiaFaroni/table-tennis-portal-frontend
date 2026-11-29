@@ -167,14 +167,38 @@ export function DashboardPage() {
   return (
     <>
       {/* Player profile */}
-      <div className="mb-2 rounded-[1.5rem] border border-violet-400/25 bg-[radial-gradient(ellipse_at_12%_0%,rgba(167,139,250,0.12),transparent_46%),linear-gradient(135deg,#171717_0%,#0f0f0f_62%)] p-3 shadow-[0_0_0_1px_rgba(255,255,255,0.03),0_12px_32px_rgba(0,0,0,0.18)]">
-        <div className="flex items-start justify-between gap-4">
+      <div className="relative isolate mb-2 overflow-hidden rounded-[1.5rem] border border-violet-400/25 bg-gradient-to-br from-violet-400/10 via-[#0f0f0f] to-[#0f0f0f] p-3 shadow-[0_0_0_1px_rgba(167,139,250,0.04),0_16px_40px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.07)]">
+        <svg
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-8 right-4 z-0 h-48 w-64 text-violet-100/[0.13] sm:right-16"
+          fill="none"
+          viewBox="0 0 256 192"
+        >
+          <circle cx="190" cy="50" r="32" fill="currentColor" />
+          <circle cx="190" cy="50" r="48" stroke="currentColor" />
+          <path
+            d="M56 35h144a8 8 0 0 1 8 8v90a8 8 0 0 1-8 8H56a8 8 0 0 1-8-8V43a8 8 0 0 1 8-8Z"
+            stroke="currentColor"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M128 35v106M48 80h160M48 96h160"
+            stroke="currentColor"
+            strokeDasharray="3 5"
+            strokeWidth="1.5"
+          />
+        </svg>
+
+        <div className="relative z-10 flex items-start justify-between gap-4">
           <div className="min-w-0 flex-1">
-            <h1 className="page-title mt-2">👋 Welcome {username || "—"}</h1>
+            <h1 className="page-title mt-2">
+              👋 Welcome{" "}
+              <span className="text-violet-200">{username || "—"}</span>
+            </h1>
 
             <dl
               aria-label="Player insights"
-              className="mt-5 grid grid-cols-4 border-y border-white/10 [&>div+div]:border-l [&>div+div]:border-white/10"
+              className="mt-5 grid grid-cols-4 border-y border-violet-200/15 [&>div+div]:border-l [&>div+div]:border-violet-200/15"
             >
               <InsightRow
                 label="Single win streak"
@@ -465,7 +489,7 @@ function InsightRow({
   };
 
   return (
-    <div className="min-w-0 px-1.5 py-1.5 sm:px-3">
+    <div className="min-w-0 px-1.5 py-1.5 first:rounded-l-lg last:rounded-r-lg sm:px-3">
       <dt className="text-xs leading-3 font-medium tracking-wide break-words text-white/55 uppercase">
         {label}
       </dt>

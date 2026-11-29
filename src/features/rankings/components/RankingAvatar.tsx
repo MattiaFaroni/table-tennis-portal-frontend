@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { X, ZoomIn } from "lucide-react";
 import { getAvatar } from "@/lib/avatar";
 
@@ -71,35 +72,37 @@ export function RankingAvatar({ username, avatar }: RankingAvatarProps) {
         </span>
       </button>
 
-      {isPreviewOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
-          role="dialog"
-          aria-modal="true"
-          aria-label={`${username}'s avatar preview`}
-          onMouseDown={() => setIsPreviewOpen(false)}
-        >
+      {isPreviewOpen &&
+        createPortal(
           <div
-            className="relative max-h-[90vh] max-w-[90vw]"
-            onMouseDown={(event) => event.stopPropagation()}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${username}'s avatar preview`}
+            onMouseDown={() => setIsPreviewOpen(false)}
           >
-            <img
-              src={avatarUrl}
-              alt={`${username}'s avatar enlarged`}
-              className="max-h-[85vh] max-w-[90vw] rounded-2xl border border-white/15 object-contain shadow-2xl"
-            />
-
-            <button
-              type="button"
-              onClick={() => setIsPreviewOpen(false)}
-              className="absolute -top-2 -right-2 flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-[#151515] text-white/75 transition hover:bg-white/10 hover:text-white"
-              aria-label="Close avatar preview"
+            <div
+              className="relative max-h-[90vh] max-w-[90vw]"
+              onMouseDown={(event) => event.stopPropagation()}
             >
-              <X className="h-3 w-3" />
-            </button>
-          </div>
-        </div>
-      )}
+              <img
+                src={avatarUrl}
+                alt={`${username}'s avatar enlarged`}
+                className="max-h-[85vh] max-w-[90vw] rounded-2xl border border-white/15 object-contain shadow-2xl"
+              />
+
+              <button
+                type="button"
+                onClick={() => setIsPreviewOpen(false)}
+                className="absolute -top-2 -right-2 flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-[#151515] text-white/75 transition hover:bg-white/10 hover:text-white"
+                aria-label="Close avatar preview"
+              >
+                <X className="h-3 w-3" />
+              </button>
+            </div>
+          </div>,
+          document.body
+        )}
     </>
   );
 }
