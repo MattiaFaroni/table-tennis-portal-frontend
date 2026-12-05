@@ -81,7 +81,6 @@ export function RankingsPage() {
       if (pageSizeRef.current !== nextPageSize) {
         pageSizeRef.current = nextPageSize;
         setPageSize(nextPageSize);
-        setPage(0);
       }
     };
 
@@ -144,11 +143,11 @@ export function RankingsPage() {
   };
 
   const handleNextPage = () => {
-    if (!leaderboard || leaderboard.last) {
+    if (!leaderboard || page >= totalPages - 1) {
       return;
     }
 
-    setPage((currentPage) => currentPage + 1);
+    setPage((currentPage) => Math.min(currentPage + 1, totalPages - 1));
   };
 
   const handleAskDisableUser = (userId: number, username: string) => {
@@ -297,7 +296,7 @@ export function RankingsPage() {
               <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
                 <button
                   type="button"
-                  disabled={leaderboard.first || leaderboardQuery.isFetching}
+                  disabled={page <= 0 || leaderboardQuery.isFetching}
                   onClick={handlePreviousPage}
                   className="inline-flex items-center justify-center rounded-full border border-white/10 px-3 py-1.5 text-xs font-medium text-white/60 transition-colors duration-300 ease-in-out hover:bg-white/[0.05] hover:text-white focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
                 >
@@ -306,7 +305,9 @@ export function RankingsPage() {
 
                 <button
                   type="button"
-                  disabled={leaderboard.last || leaderboardQuery.isFetching}
+                  disabled={
+                    page >= totalPages - 1 || leaderboardQuery.isFetching
+                  }
                   onClick={handleNextPage}
                   className="inline-flex items-center justify-center rounded-full border border-white/10 px-3 py-1.5 text-xs font-medium text-white/60 transition-colors duration-300 ease-in-out hover:bg-white/[0.05] hover:text-white focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
                 >
@@ -314,7 +315,7 @@ export function RankingsPage() {
                 </button>
 
                 <span className="px-1 text-xs text-white/50 tabular-nums">
-                  Page {(leaderboard.page ?? 0) + 1} / {totalPages}
+                  Page {(leaderboard.page ?? page) + 1} / {totalPages}
                 </span>
               </div>
             )}
