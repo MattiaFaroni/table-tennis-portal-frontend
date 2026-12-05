@@ -6,7 +6,14 @@ import { useMyRatingChart } from "../hooks/useMyRatingChart";
 
 import {
   aggregateRatingPoints,
-  type RatingPoint,
+  getCurrentWeekRange,
+  getLowestRating,
+  getPointsInRange,
+  getStreak,
+  getWeeklyElo,
+  getWeeklyEloLabel,
+  normalizeRatingPoints,
+  type StreakType,
 } from "../hooks/aggregateRatingPoints";
 import { getAvatar } from "@/lib/avatar";
 import {
@@ -19,8 +26,6 @@ import {
   UserRound,
   type LucideIcon,
 } from "lucide-react";
-
-type StreakType = "WIN" | "LOSS" | "NONE";
 
 export function DashboardPage() {
   const profileQuery = useMyProfile();
@@ -79,79 +84,23 @@ export function DashboardPage() {
 
   const doublePeak = doubleChart?.peakRating ?? doubleElo;
 
-  const singleRawPoints: RatingPoint[] =
-    singleChart?.points
-      ?.filter(
-        (point) =>
-          point.matchId !== undefined &&
-          point.playedAt !== undefined &&
-          point.ratingAfter !== undefined
-      )
-      .map((point) => ({
-        matchId: point.matchId as number,
-        playedAt: point.playedAt as string,
-        ratingAfter: point.ratingAfter as number,
-      })) ?? [];
-
-  const doubleRawPoints: RatingPoint[] =
-    doubleChart?.points
-      ?.filter(
-        (point) =>
-          point.matchId !== undefined &&
-          point.playedAt !== undefined &&
-          point.ratingAfter !== undefined
-      )
-      .map((point) => ({
-        matchId: point.matchId as number,
-        playedAt: point.playedAt as string,
-        ratingAfter: point.ratingAfter as number,
-      })) ?? [];
+  const singleRawPoints = normalizeRatingPoints(singleChart?.points);
+  const doubleRawPoints = normalizeRatingPoints(doubleChart?.points);
 
   const singlePoints = aggregateRatingPoints(singleRawPoints, 50);
 
   const doublePoints = aggregateRatingPoints(doubleRawPoints, 50);
 
-  const singleLowest =
-    singleRawPoints.length > 0
-      ? Math.min(...singleRawPoints.map((p) => p.ratingAfter), singleCurrent)
-      : singleCurrent;
-
-  const doubleLowest =
-    doubleRawPoints.length > 0
-      ? Math.min(...doubleRawPoints.map((p) => p.ratingAfter), doubleCurrent)
-      : doubleCurrent;
+  const singleLowest = getLowestRating(singleRawPoints, singleCurrent);
+  const doubleLowest = getLowestRating(doubleRawPoints, doubleCurrent);
 
   const hasSingleRatingData = singleRawPoints.length > 0;
 
   const hasDoubleRatingData = doubleRawPoints.length > 0;
 
-  const now = new Date();
-
-  const dayOfWeek = now.getDay();
-  const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
-
-  const startOfWeek = new Date(now);
-  startOfWeek.setDate(now.getDate() + mondayOffset);
-  startOfWeek.setHours(0, 0, 0, 0);
-
-  const endOfWeek = new Date(startOfWeek);
-  endOfWeek.setDate(startOfWeek.getDate() + 6);
-  endOfWeek.setHours(23, 59, 59, 999);
-
-  const startOfWeekMs = startOfWeek.getTime();
-  const endOfWeekMs = endOfWeek.getTime();
-
-  const singleWeeklyPoints = singleRawPoints.filter((point) => {
-    const playedAtMs = new Date(point.playedAt).getTime();
-
-    return playedAtMs >= startOfWeekMs && playedAtMs <= endOfWeekMs;
-  });
-
-  const doubleWeeklyPoints = doubleRawPoints.filter((point) => {
-    const playedAtMs = new Date(point.playedAt).getTime();
-
-    return playedAtMs >= startOfWeekMs && playedAtMs <= endOfWeekMs;
-  });
+  const { start, end } = getCurrentWeekRange();
+  const singleWeeklyPoints = getPointsInRange(singleRawPoints, start, end);
+  const doubleWeeklyPoints = getPointsInRange(doubleRawPoints, start, end);
 
   const singleWeeklyElo = getWeeklyElo(singleRawPoints, singleWeeklyPoints);
 
@@ -168,27 +117,6 @@ export function DashboardPage() {
     <>
       {/* Player profile */}
       <div className="relative isolate mb-2 overflow-hidden rounded-[1.5rem] border border-violet-400/25 bg-gradient-to-br from-violet-400/10 via-[#0f0f0f] to-[#0f0f0f] p-3 shadow-[0_0_0_1px_rgba(167,139,250,0.04),0_16px_40px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.07)]">
-        <svg
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-8 right-4 z-0 h-48 w-64 text-violet-100/[0.13] sm:right-16"
-          fill="none"
-          viewBox="0 0 256 192"
-        >
-          <circle cx="190" cy="50" r="32" fill="currentColor" />
-          <circle cx="190" cy="50" r="48" stroke="currentColor" />
-          <path
-            d="M56 35h144a8 8 0 0 1 8 8v90a8 8 0 0 1-8 8H56a8 8 0 0 1-8-8V43a8 8 0 0 1 8-8Z"
-            stroke="currentColor"
-            strokeWidth="1.5"
-          />
-          <path
-            d="M128 35v106M48 80h160M48 96h160"
-            stroke="currentColor"
-            strokeDasharray="3 5"
-            strokeWidth="1.5"
-          />
-        </svg>
-
         <div className="relative z-10 flex items-start justify-between gap-4">
           <div className="min-w-0 flex-1">
             <h1 className="page-title mt-2">
@@ -386,85 +314,6 @@ function MatchStatRow({
       </dd>
     </div>
   );
-}
-
-function getDeltaForMatch(allPoints: RatingPoint[], point: RatingPoint) {
-  const index = allPoints.findIndex(
-    (candidate) =>
-      candidate.playedAt === point.playedAt &&
-      candidate.ratingAfter === point.ratingAfter
-  );
-
-  if (index <= 0) {
-    return 0;
-  }
-
-  const previousPoint = allPoints[index - 1];
-
-  if (!previousPoint) {
-    return 0;
-  }
-
-  return point.ratingAfter - previousPoint.ratingAfter;
-}
-
-function getWeeklyElo(allPoints: RatingPoint[], weeklyPoints: RatingPoint[]) {
-  const firstWeeklyPoint = weeklyPoints.at(0);
-  const lastWeeklyPoint = weeklyPoints.at(-1);
-
-  if (!firstWeeklyPoint || !lastWeeklyPoint) {
-    return 0;
-  }
-
-  const firstRatingBefore =
-    firstWeeklyPoint.ratingAfter -
-    getDeltaForMatch(allPoints, firstWeeklyPoint);
-
-  return lastWeeklyPoint.ratingAfter - firstRatingBefore;
-}
-
-function getWeeklyEloLabel(weeklyElo: number) {
-  if (weeklyElo === 0) {
-    return "No change";
-  }
-
-  return weeklyElo > 0 ? `+${weeklyElo}` : `${weeklyElo}`;
-}
-
-function getStreak(points: RatingPoint[]) {
-  let type: StreakType = "NONE";
-  let count = 0;
-
-  for (let index = points.length - 1; index > 0; index -= 1) {
-    const currentPoint = points[index];
-    const previousPoint = points[index - 1];
-
-    if (!currentPoint || !previousPoint) {
-      continue;
-    }
-
-    const ratingDelta = currentPoint.ratingAfter - previousPoint.ratingAfter;
-
-    if (ratingDelta === 0) {
-      continue;
-    }
-
-    const result: StreakType = ratingDelta > 0 ? "WIN" : "LOSS";
-
-    if (type === "NONE") {
-      type = result;
-      count = 1;
-      continue;
-    }
-
-    if (type === result) {
-      count += 1;
-    } else {
-      break;
-    }
-  }
-
-  return { type, count };
 }
 
 type BadgeTone = "win" | "loss" | "positive" | "negative" | "neutral";

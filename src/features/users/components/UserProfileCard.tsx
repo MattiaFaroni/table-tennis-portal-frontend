@@ -20,12 +20,18 @@ import { UserAvatar } from "@/features/dashboard/components/UserAvatar";
 
 import {
   aggregateRatingPoints,
-  type RatingPoint,
+  getCurrentWeekRange,
+  getLowestRating,
+  getPointsInRange,
+  getStreak,
+  getWeeklyElo,
+  getWeeklyEloLabel,
+  normalizeRatingPoints,
+  type StreakType,
 } from "@/features/dashboard/hooks/aggregateRatingPoints";
 
 type UserProfile = components["schemas"]["UserProfileResponse"];
 type RatingChart = components["schemas"]["RatingChartResponse"];
-type StreakType = "WIN" | "LOSS" | "NONE";
 type ViewMode = "SINGLE" | "DOUBLE";
 
 function formatMatchDate(playedAt?: string) {
@@ -100,61 +106,15 @@ export function UserProfileCard({
   const singlePeak = singleChart?.peakRating ?? singleElo;
   const doublePeak = doubleChart?.peakRating ?? doubleElo;
 
-  const singleRawPoints: RatingPoint[] =
-    singleChart?.points
-      ?.filter(
-        (point) =>
-          point.matchId !== undefined &&
-          point.playedAt !== undefined &&
-          point.ratingAfter !== undefined
-      )
-      .map((point) => ({
-        matchId: point.matchId as number,
-        playedAt: point.playedAt as string,
-        ratingAfter: point.ratingAfter as number,
-      })) ?? [];
-
-  const doubleRawPoints: RatingPoint[] =
-    doubleChart?.points
-      ?.filter(
-        (point) =>
-          point.matchId !== undefined &&
-          point.playedAt !== undefined &&
-          point.ratingAfter !== undefined
-      )
-      .map((point) => ({
-        matchId: point.matchId as number,
-        playedAt: point.playedAt as string,
-        ratingAfter: point.ratingAfter as number,
-      })) ?? [];
+  const singleRawPoints = normalizeRatingPoints(singleChart?.points);
+  const doubleRawPoints = normalizeRatingPoints(doubleChart?.points);
 
   const singlePoints = aggregateRatingPoints(singleRawPoints, 50);
   const doublePoints = aggregateRatingPoints(doubleRawPoints, 50);
 
-  const now = new Date();
-  const dayOfWeek = now.getDay();
-  const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
-
-  const startOfWeek = new Date(now);
-  startOfWeek.setDate(now.getDate() + mondayOffset);
-  startOfWeek.setHours(0, 0, 0, 0);
-
-  const endOfWeek = new Date(startOfWeek);
-  endOfWeek.setDate(startOfWeek.getDate() + 6);
-  endOfWeek.setHours(23, 59, 59, 999);
-
-  const startOfWeekMs = startOfWeek.getTime();
-  const endOfWeekMs = endOfWeek.getTime();
-
-  const singleWeeklyPoints = singleRawPoints.filter((point) => {
-    const playedAtMs = new Date(point.playedAt).getTime();
-    return playedAtMs >= startOfWeekMs && playedAtMs <= endOfWeekMs;
-  });
-
-  const doubleWeeklyPoints = doubleRawPoints.filter((point) => {
-    const playedAtMs = new Date(point.playedAt).getTime();
-    return playedAtMs >= startOfWeekMs && playedAtMs <= endOfWeekMs;
-  });
+  const { start, end } = getCurrentWeekRange();
+  const singleWeeklyPoints = getPointsInRange(singleRawPoints, start, end);
+  const doubleWeeklyPoints = getPointsInRange(doubleRawPoints, start, end);
 
   const singleWeeklyElo = getWeeklyElo(singleRawPoints, singleWeeklyPoints);
   const doubleWeeklyElo = getWeeklyElo(doubleRawPoints, doubleWeeklyPoints);
@@ -162,14 +122,8 @@ export function UserProfileCard({
   const singleStreak = getStreak(singleRawPoints);
   const doubleStreak = getStreak(doubleRawPoints);
 
-  const singleLowest =
-    singleRawPoints.length > 0
-      ? Math.min(...singleRawPoints.map((p) => p.ratingAfter), singleElo)
-      : singleElo;
-  const doubleLowest =
-    doubleRawPoints.length > 0
-      ? Math.min(...doubleRawPoints.map((p) => p.ratingAfter), doubleElo)
-      : doubleElo;
+  const singleLowest = getLowestRating(singleRawPoints, singleElo);
+  const doubleLowest = getLowestRating(doubleRawPoints, doubleElo);
 
   const currentElo = viewMode === "SINGLE" ? singleElo : doubleElo;
   const currentPeak = viewMode === "SINGLE" ? singlePeak : doublePeak;
@@ -577,83 +531,4 @@ function getWeeklyEloTone(weeklyElo: number): InsightTone {
   }
 
   return weeklyElo < 0 ? "negative" : "neutral";
-}
-
-function getDeltaForMatch(allPoints: RatingPoint[], point: RatingPoint) {
-  const index = allPoints.findIndex(
-    (candidate) =>
-      candidate.playedAt === point.playedAt &&
-      candidate.ratingAfter === point.ratingAfter
-  );
-
-  if (index <= 0) {
-    return 0;
-  }
-
-  const previousPoint = allPoints[index - 1];
-
-  if (!previousPoint) {
-    return 0;
-  }
-
-  return point.ratingAfter - previousPoint.ratingAfter;
-}
-
-function getWeeklyElo(allPoints: RatingPoint[], weeklyPoints: RatingPoint[]) {
-  const firstWeeklyPoint = weeklyPoints.at(0);
-  const lastWeeklyPoint = weeklyPoints.at(-1);
-
-  if (!firstWeeklyPoint || !lastWeeklyPoint) {
-    return 0;
-  }
-
-  const firstRatingBefore =
-    firstWeeklyPoint.ratingAfter -
-    getDeltaForMatch(allPoints, firstWeeklyPoint);
-
-  return lastWeeklyPoint.ratingAfter - firstRatingBefore;
-}
-
-function getWeeklyEloLabel(weeklyElo: number) {
-  if (weeklyElo === 0) {
-    return "No change";
-  }
-
-  return weeklyElo > 0 ? `+${weeklyElo}` : `${weeklyElo}`;
-}
-
-function getStreak(points: RatingPoint[]) {
-  let type: StreakType = "NONE";
-  let count = 0;
-
-  for (let index = points.length - 1; index > 0; index -= 1) {
-    const currentPoint = points[index];
-    const previousPoint = points[index - 1];
-
-    if (!currentPoint || !previousPoint) {
-      continue;
-    }
-
-    const ratingDelta = currentPoint.ratingAfter - previousPoint.ratingAfter;
-
-    if (ratingDelta === 0) {
-      continue;
-    }
-
-    const result: StreakType = ratingDelta > 0 ? "WIN" : "LOSS";
-
-    if (type === "NONE") {
-      type = result;
-      count = 1;
-      continue;
-    }
-
-    if (type === result) {
-      count += 1;
-    } else {
-      break;
-    }
-  }
-
-  return { type, count };
 }
