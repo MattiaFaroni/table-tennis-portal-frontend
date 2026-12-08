@@ -116,12 +116,12 @@ export function DashboardPage() {
   return (
     <>
       {/* Player profile */}
-      <div className="relative isolate mb-2 overflow-hidden rounded-[1.5rem] border border-violet-400/25 bg-gradient-to-br from-violet-400/10 via-[#0f0f0f] to-[#0f0f0f] p-3 shadow-[0_0_0_1px_rgba(167,139,250,0.04),0_16px_40px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.07)]">
+      <div className="relative isolate mb-2 overflow-hidden rounded-[1.5rem] border border-[#718b78]/30 bg-gradient-to-br from-[#19221e] via-[#121916] to-[#0f100f] p-3 shadow-[0_0_0_1px_rgba(255,255,255,0.03),0_16px_40px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.05)]">
         <div className="relative z-10 flex items-start justify-between gap-4">
           <div className="min-w-0 flex-1">
             <h1 className="page-title mt-2">
               👋 Welcome{" "}
-              <span className="text-violet-200">{username || "—"}</span>
+              <span className="text-[#e2bd83]">{username || "—"}</span>
             </h1>
 
             <dl
@@ -250,30 +250,48 @@ function MatchCategoryCard({
   doubles?: number;
 }) {
   const toneClasses = {
-    amber:
-      "border-amber-400/25 bg-gradient-to-br from-amber-400/10 via-[#0f0f0f] to-[#0f0f0f] text-amber-200",
-    sky: "border-sky-400/25 bg-gradient-to-br from-sky-400/10 via-[#0f0f0f] to-[#0f0f0f] text-sky-200",
-    violet:
-      "border-violet-400/25 bg-gradient-to-br from-violet-400/10 via-[#0f0f0f] to-[#0f0f0f] text-violet-200",
+    amber: {
+      text: "text-amber-300",
+      border: "border-t-amber-300",
+      background: "bg-amber-300/10",
+    },
+    sky: {
+      text: "text-sky-300",
+      border: "border-t-sky-300",
+      background: "bg-sky-300/10",
+    },
+    violet: {
+      text: "text-violet-300",
+      border: "border-t-violet-300",
+      background: "bg-violet-300/10",
+    },
   } as const;
 
   return (
     <section
-      className={`flex h-full flex-col rounded-[1.5rem] border p-3 shadow-[0_0_0_1px_rgba(255,255,255,0.03)] ${toneClasses[tone]}`}
+      className={`flex h-full flex-col rounded-[1.5rem] border border-t-2 border-[#718b78]/30 bg-gradient-to-br from-[#19221e] via-[#121916] to-[#0f100f] p-3 shadow-[0_0_0_1px_rgba(255,255,255,0.03),0_16px_40px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.05)] ${toneClasses[tone].border}`}
     >
       <div className="flex items-center gap-3">
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-black/25">
+        <span
+          className={`flex size-8 shrink-0 items-center justify-center rounded-lg ${toneClasses[tone].background} ${toneClasses[tone].text}`}
+        >
           <Icon aria-hidden="true" className="size-4" />
         </span>
-        <h2 className="text-sm font-semibold text-white/90">{title}</h2>
+        <h2 className={`text-sm font-semibold ${toneClasses[tone].text}`}>
+          {title}
+        </h2>
       </div>
 
       <dl className="mt-2">
         {total !== undefined ? (
           <>
             <MatchStatRow label="Total matches" value={total} prominent />
-            <MatchStatRow label="Single" value={singles ?? 0} />
-            <MatchStatRow label="Double" value={doubles ?? 0} />
+            <MatchStatRow
+              label="Single"
+              value={singles ?? 0}
+              labelTone="amber"
+            />
+            <MatchStatRow label="Double" value={doubles ?? 0} labelTone="sky" />
           </>
         ) : (
           <>
@@ -295,19 +313,30 @@ function MatchStatRow({
   label,
   value,
   prominent = false,
+  labelTone,
 }: {
   label: string;
   value: string | number;
   prominent?: boolean;
+  labelTone?: "amber" | "sky";
 }) {
+  const labelToneClasses = {
+    amber: "text-amber-300",
+    sky: "text-sky-300",
+  } as const;
+
   return (
     <div className="flex items-center justify-between gap-3 border-b border-white/10 py-1.5 last:border-0">
-      <dt className="text-xs text-white/55">{label}</dt>
+      <dt
+        className={`text-xs ${labelTone ? labelToneClasses[labelTone] : "text-white/55"}`}
+      >
+        {label}
+      </dt>
       <dd
         className={
           prominent
             ? "text-lg font-semibold text-white"
-            : "text-sm font-medium text-white/90"
+            : `text-sm font-medium ${labelTone ? labelToneClasses[labelTone] : "text-white/90"}`
         }
       >
         {value}

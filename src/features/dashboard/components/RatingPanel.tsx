@@ -63,14 +63,14 @@ export function RatingPanel({
   const [now] = useState(() => new Date());
   const toneStyles = {
     amber: {
-      accent: "#fbbf24",
+      accent: "#fcd34d",
       panel:
-        "border-amber-400/20 bg-[linear-gradient(145deg,rgba(251,191,36,0.08),#0f0f0f_42%)]",
+        "border-[#718b78]/30 bg-gradient-to-br from-[#19221e] via-[#121916] to-[#0f100f]",
     },
     sky: {
-      accent: "#38bdf8",
+      accent: "#7dd3fc",
       panel:
-        "border-sky-400/20 bg-[linear-gradient(145deg,rgba(56,189,248,0.08),#0f0f0f_42%)]",
+        "border-[#718b78]/30 bg-gradient-to-br from-[#19221e] via-[#121916] to-[#0f100f]",
     },
   }[tone];
   const hasData = Boolean(points && points.length > 0);
@@ -132,10 +132,13 @@ export function RatingPanel({
 
   return (
     <section
-      className={`rounded-[1.5rem] border p-5 shadow-[0_0_0_1px_rgba(255,255,255,0.03)] ${toneStyles.panel}`}
+      className={`rounded-[1.5rem] border p-5 shadow-[0_0_0_1px_rgba(255,255,255,0.03),0_16px_40px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.05)] ${toneStyles.panel}`}
     >
       <div className="flex h-6 items-center justify-between">
-        <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
+        <h2
+          className="flex items-center gap-2 text-sm font-semibold"
+          style={{ color: toneStyles.accent }}
+        >
           <span
             aria-hidden="true"
             className="h-4 w-1 rounded-full"
