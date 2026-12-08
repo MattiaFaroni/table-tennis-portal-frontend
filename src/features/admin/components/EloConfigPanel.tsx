@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 
 import { ChevronDown, Save, Settings2, X } from "lucide-react";
 import { SuccessToast } from "@/components/common/SuccessToast";
@@ -8,9 +8,12 @@ import { useUpdateEloConfig } from "../hooks/useUpdateEloConfig";
 
 export function EloConfigPanel() {
   const [open, setOpen] = useState(false);
-  const [singleKFactor, setSingleKFactor] = useState("");
-
-  const [doubleKFactor, setDoubleKFactor] = useState("");
+  const [singleKFactorOverride, setSingleKFactorOverride] = useState<
+    string | null
+  >(null);
+  const [doubleKFactorOverride, setDoubleKFactorOverride] = useState<
+    string | null
+  >(null);
 
   const [successToast, setSuccessToast] = useState<{
     title: string;
@@ -20,26 +23,26 @@ export function EloConfigPanel() {
   const eloConfigQuery = useEloConfig();
 
   const updateEloConfigMutation = useUpdateEloConfig();
+  const singleKFactor =
+    singleKFactorOverride ??
+    (eloConfigQuery.data?.singleKFactor != null
+      ? String(eloConfigQuery.data.singleKFactor)
+      : "");
+  const doubleKFactor =
+    doubleKFactorOverride ??
+    (eloConfigQuery.data?.doubleKFactor != null
+      ? String(eloConfigQuery.data.doubleKFactor)
+      : "");
 
   const handleToggle = () => {
     if (!open) {
       updateEloConfigMutation.reset();
+      setSingleKFactorOverride(null);
+      setDoubleKFactorOverride(null);
     }
 
     setOpen((value) => !value);
   };
-
-  useEffect(() => {
-    const config = eloConfigQuery.data;
-
-    if (!config) {
-      return;
-    }
-
-    setSingleKFactor(String(config.singleKFactor));
-
-    setDoubleKFactor(String(config.doubleKFactor));
-  }, [eloConfigQuery.data]);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -66,6 +69,8 @@ export function EloConfigPanel() {
       },
       {
         onSuccess: () => {
+          setSingleKFactorOverride(String(parsedSingleKFactor));
+          setDoubleKFactorOverride(String(parsedDoubleKFactor));
           setSuccessToast({
             title: "ELO settings updated",
             description: `Single K-factor: ${parsedSingleKFactor} · Double K-factor: ${parsedDoubleKFactor}`,
@@ -177,7 +182,7 @@ export function EloConfigPanel() {
                         max={100}
                         value={singleKFactor}
                         onChange={(event) =>
-                          setSingleKFactor(event.target.value)
+                          setSingleKFactorOverride(event.target.value)
                         }
                         className="h-9 w-full rounded-lg border border-white/10 bg-white/[0.04] pr-4 pl-3.5 text-xs text-white transition placeholder:text-white/25 hover:border-white/15 hover:bg-white/[0.06] focus:border-emerald-300/50 focus:bg-white/[0.06] focus:ring-2 focus:ring-emerald-300/10 focus:outline-none"
                         required
@@ -200,7 +205,7 @@ export function EloConfigPanel() {
                         max={100}
                         value={doubleKFactor}
                         onChange={(event) =>
-                          setDoubleKFactor(event.target.value)
+                          setDoubleKFactorOverride(event.target.value)
                         }
                         className="h-9 w-full rounded-lg border border-white/10 bg-white/[0.04] pr-4 pl-3.5 text-xs text-white transition placeholder:text-white/25 hover:border-white/15 hover:bg-white/[0.06] focus:border-emerald-300/50 focus:bg-white/[0.06] focus:ring-2 focus:ring-emerald-300/10 focus:outline-none"
                         required

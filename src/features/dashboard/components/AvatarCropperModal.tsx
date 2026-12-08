@@ -11,19 +11,17 @@ type CroppedAreaPixels = {
 };
 
 export interface AvatarCropperModalProps {
-  open: boolean;
   initialAvatar?: string | null;
   onClose: () => void;
   onSave: (file: File) => void;
 }
 
 export function AvatarCropperModal({
-  open,
   initialAvatar,
   onClose,
   onSave,
 }: AvatarCropperModalProps) {
-  const [image, setImage] = useState<string | null>(null);
+  const [image, setImage] = useState<string | null>(initialAvatar ?? null);
   const [hasSelectedFile, setHasSelectedFile] = useState(false);
   const [selectedFileName, setSelectedFileName] = useState<string | null>(null);
   const [crop, setCrop] = useState({ x: 0, y: 0 });
@@ -36,22 +34,6 @@ export function AvatarCropperModal({
   const objectUrlRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (open) {
-      setImage(initialAvatar ?? null);
-      setHasSelectedFile(false);
-      setSelectedFileName(null);
-      setCrop({ x: 0, y: 0 });
-      setZoom(1);
-      setCroppedAreaPixels(null);
-    } else {
-      setImage(null);
-      setHasSelectedFile(false);
-      setSelectedFileName(null);
-      setCroppedAreaPixels(null);
-    }
-  }, [open, initialAvatar]);
-
-  useEffect(() => {
     return () => {
       if (objectUrlRef.current) {
         URL.revokeObjectURL(objectUrlRef.current);
@@ -60,10 +42,6 @@ export function AvatarCropperModal({
   }, []);
 
   useEffect(() => {
-    if (!open) {
-      return;
-    }
-
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         onClose();
@@ -75,11 +53,7 @@ export function AvatarCropperModal({
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [open, onClose]);
-
-  if (!open) {
-    return null;
-  }
+  }, [onClose]);
 
   function handleChooseFile() {
     fileInputRef.current?.click();

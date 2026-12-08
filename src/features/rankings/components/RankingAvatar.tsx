@@ -9,15 +9,26 @@ interface RankingAvatarProps {
 }
 
 export function RankingAvatar({ username, avatar }: RankingAvatarProps) {
-  const [imageError, setImageError] = useState(false);
-  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
-
   const avatarUrl = getAvatar(avatar);
 
-  useEffect(() => {
-    setImageError(false);
-    setIsPreviewOpen(false);
-  }, [avatarUrl]);
+  return (
+    <RankingAvatarContent
+      key={avatarUrl}
+      username={username}
+      avatarUrl={avatarUrl}
+    />
+  );
+}
+
+function RankingAvatarContent({
+  username,
+  avatarUrl,
+}: {
+  username: string;
+  avatarUrl?: string;
+}) {
+  const [imageError, setImageError] = useState(false);
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
   useEffect(() => {
     if (!isPreviewOpen) {

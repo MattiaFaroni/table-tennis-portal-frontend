@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { Check, Search, UserRoundSearch } from "lucide-react";
 import type { components } from "@/api/schema";
 import { UserAvatar } from "@/features/dashboard/components/UserAvatar";
@@ -15,6 +15,25 @@ interface UserOption {
 
 function isUserOption(user: ApiUser): user is UserOption {
   return typeof user.id === "number" && typeof user.username === "string";
+}
+
+function areUserOptionsEqual(
+  first: UserOption[],
+  second: UserOption[]
+): boolean {
+  return (
+    first.length === second.length &&
+    first.every((user, index) => {
+      const other = second[index];
+
+      return (
+        other != null &&
+        user.id === other.id &&
+        user.username === other.username &&
+        user.avatar === other.avatar
+      );
+    })
+  );
 }
 
 interface UserSearchInputProps {
@@ -43,43 +62,24 @@ export function UserSearchInput({
   const hasSelectedUser = selectedUserId != null;
   const shouldShowResults = searchQuery.trim().length > 1;
 
-  const [stableOptions, setStableOptions] = useState<UserOption[]>([]);
-  const previousQueryRef = useRef(searchQuery);
-  const previousSelectedUserIdRef = useRef(selectedUserId);
+  const [stableOptions, setStableOptions] = useState<UserOption[]>(userOptions);
 
-  useEffect(() => {
-    if (!isSearching) {
-      setStableOptions(userOptions);
-    }
-  }, [userOptions, isSearching]);
-
-  useEffect(() => {
-    if (previousQueryRef.current !== searchQuery && !searchQuery.trim()) {
-      setStableOptions([]);
-    }
-
-    previousQueryRef.current = searchQuery;
-  }, [searchQuery]);
-
-  useEffect(() => {
-    const wasSelected = previousSelectedUserIdRef.current != null;
-    const isNowSelected = selectedUserId != null;
-
-    if (
-      wasSelected &&
-      isNowSelected &&
-      previousSelectedUserIdRef.current !== selectedUserId
-    ) {
-      setStableOptions([]);
-    }
-
-    previousSelectedUserIdRef.current = selectedUserId;
-  }, [selectedUserId]);
+  if (
+    !isSearching &&
+    shouldShowResults &&
+    !areUserOptionsEqual(stableOptions, userOptions)
+  ) {
+    setStableOptions(userOptions);
+  }
 
   const optionsToRender = isSearching ? stableOptions : userOptions;
 
   const handleSearchQueryChange = (value: string) => {
     onChangeSearchQuery(value);
+
+    if (!value.trim() || hasSelectedUser) {
+      setStableOptions([]);
+    }
 
     if (hasSelectedUser) {
       onClearSelection?.();
@@ -87,6 +87,10 @@ export function UserSearchInput({
   };
 
   const handleSelectUser = (user: UserOption) => {
+    if (selectedUserId != null && selectedUserId !== user.id) {
+      setStableOptions([]);
+    }
+
     onSelectUser(user.id, user.username);
     onChangeSearchQuery(user.username);
   };

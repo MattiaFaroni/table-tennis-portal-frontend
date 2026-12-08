@@ -1,6 +1,6 @@
-export function Footer() {
-  const currentYear = new Date().getFullYear();
+const currentYear = new Date().getFullYear();
 
+export function Footer() {
   return (
     <footer
       data-app-footer

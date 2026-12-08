@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useMyProfile } from "@/features/dashboard/hooks/useMyProfile";
 import { useHeadToHead } from "@/features/dashboard/hooks/useHeadToHead";
 import { MatchesFilters } from "../components/MatchesFilters";
@@ -142,20 +142,20 @@ export function MatchesPage() {
 
   const cancelMatchMutation = useCancelMatch();
 
-  useEffect(() => {
-    if (!profile || hasUserChangedFilter) {
-      return;
-    }
-
-    setSelectedPlayerId(profile.id ?? null);
-    setSelectedPlayerName(profile.username ?? "");
-    setPlayerQuery(profile.username ?? "");
-  }, [profile, hasUserChangedFilter]);
+  const activePlayerId = hasUserChangedFilter
+    ? selectedPlayerId
+    : (profile?.id ?? null);
+  const activePlayerName = hasUserChangedFilter
+    ? selectedPlayerName
+    : (profile?.username ?? "");
+  const activePlayerQuery = hasUserChangedFilter
+    ? playerQuery
+    : (profile?.username ?? playerQuery);
 
   const winner = result === "ALL" ? undefined : result === "WON";
 
   const matchesFilter = {
-    userId: selectedPlayerId ?? undefined,
+    userId: activePlayerId ?? undefined,
     opponentId: opponentUserId,
     type,
     winner,
@@ -170,7 +170,7 @@ export function MatchesPage() {
   const currentMatches: MatchSummary[] =
     (pageData?.content as MatchSummary[] | undefined) ?? [];
 
-  const headToHeadQuery = useHeadToHead(selectedPlayerId, opponentUserId);
+  const headToHeadQuery = useHeadToHead(activePlayerId, opponentUserId);
 
   const headToHead = headToHeadQuery.data;
 
@@ -195,26 +195,15 @@ export function MatchesPage() {
 
   const totalPages = Math.max(1, pageData?.totalPages ?? 1);
 
-  useEffect(() => {
-    if (
-      !pageData ||
-      matchesQuery.isFetching ||
-      matchesQuery.isPlaceholderData
-    ) {
-      return;
-    }
-
-    const lastPage = Math.max(0, totalPages - 1);
-    if (page > lastPage) {
-      setPage(lastPage);
-    }
-  }, [
-    matchesQuery.isFetching,
-    matchesQuery.isPlaceholderData,
-    page,
-    pageData,
-    totalPages,
-  ]);
+  const lastPage = Math.max(0, totalPages - 1);
+  if (
+    pageData &&
+    !matchesQuery.isFetching &&
+    !matchesQuery.isPlaceholderData &&
+    page > lastPage
+  ) {
+    setPage(lastPage);
+  }
 
   const handleChangePlayer = (userId: number | null, username?: string) => {
     setSelectedPlayerId(userId);
@@ -253,7 +242,7 @@ export function MatchesPage() {
   };
 
   const handleChangeResult = (value: MatchResult) => {
-    if (selectedPlayerId == null && value !== "ALL") {
+    if (activePlayerId == null && value !== "ALL") {
       return;
     }
 
@@ -293,7 +282,7 @@ export function MatchesPage() {
     }
   };
 
-  const showHeadToHead = selectedPlayerId != null && opponentUserId != null;
+  const showHeadToHead = activePlayerId != null && opponentUserId != null;
 
   return (
     <>
@@ -304,12 +293,15 @@ export function MatchesPage() {
         result={result}
         opponentQuery={opponentQuery}
         selectedOpponentName={opponentName}
-        playerQuery={playerQuery}
-        selectedPlayerId={selectedPlayerId}
+        playerQuery={activePlayerQuery}
+        selectedPlayerId={activePlayerId}
         currentUserId={currentUserId}
-        selectedPlayerName={selectedPlayerName}
+        selectedPlayerName={activePlayerName}
         onChangePlayer={handleChangePlayer}
-        onChangePlayerQuery={setPlayerQuery}
+        onChangePlayerQuery={(value) => {
+          setHasUserChangedFilter(true);
+          setPlayerQuery(value);
+        }}
         onChangeType={handleChangeType}
         onChangeResult={handleChangeResult}
         onChangeOpponentQuery={handleChangeOpponentQuery}

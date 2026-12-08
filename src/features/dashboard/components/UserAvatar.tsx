@@ -171,12 +171,13 @@ export function UserAvatar({
       </div>
 
       {/* Crop modal */}
-      <AvatarCropperModal
-        open={cropperOpen}
-        initialAvatar={avatar}
-        onClose={() => setCropperOpen(false)}
-        onSave={handleSaveFromCropper}
-      />
+      {cropperOpen && (
+        <AvatarCropperModal
+          initialAvatar={avatar}
+          onClose={() => setCropperOpen(false)}
+          onSave={handleSaveFromCropper}
+        />
+      )}
     </>
   );
 }

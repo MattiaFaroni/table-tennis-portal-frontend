@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { Trophy, UserRound, Users } from "lucide-react";
 
 import type { RankingType } from "@/api/rankings.api";
@@ -79,8 +79,12 @@ export function RankingsPage() {
       );
 
       if (pageSizeRef.current !== nextPageSize) {
+        const previousPageSize = pageSizeRef.current;
         pageSizeRef.current = nextPageSize;
         setPageSize(nextPageSize);
+        setPage((currentPage) =>
+          Math.floor((currentPage * previousPageSize) / nextPageSize)
+        );
       }
     };
 
@@ -113,10 +117,6 @@ export function RankingsPage() {
 
   const toggleUserStatusMutation = useToggleUserStatus();
 
-  useEffect(() => {
-    setPage(0);
-  }, [type]);
-
   const leaderboardQuery = useLeaderboard(type, page, pageSize);
   const leaderQuery = useLeaderboard(type, 0, 1);
   const myPositionQuery = useMyLeaderboardPosition(type);
@@ -127,11 +127,9 @@ export function RankingsPage() {
   const totalPages = leaderboard?.totalPages ?? 1;
   const leaderRating = Math.round(leaderQuery.data?.content?.[0]?.rating ?? 0);
 
-  useEffect(() => {
-    if (leaderboard && !leaderboardQuery.isFetching && page >= totalPages) {
-      setPage(Math.max(0, totalPages - 1));
-    }
-  }, [leaderboard, leaderboardQuery.isFetching, page, totalPages]);
+  if (leaderboard && !leaderboardQuery.isFetching && page >= totalPages) {
+    setPage(Math.max(0, totalPages - 1));
+  }
 
   const handleTypeChange = (nextType: RankingType) => {
     setType(nextType);

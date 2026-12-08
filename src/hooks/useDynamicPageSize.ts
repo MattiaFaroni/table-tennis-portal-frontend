@@ -30,7 +30,10 @@ export function useDynamicPageSize({
 
   const [pageSize, setPageSize] = useState<number>(calculatePageSize);
   const onResizeRef = useRef(onResize);
-  onResizeRef.current = onResize;
+
+  useEffect(() => {
+    onResizeRef.current = onResize;
+  }, [onResize]);
 
   useEffect(() => {
     const handleResize = () => {

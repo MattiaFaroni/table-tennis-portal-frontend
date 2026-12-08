@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   Area,
   AreaChart,
@@ -59,6 +60,7 @@ export function RatingPanel({
   lowest,
   points,
 }: RatingPanelProps) {
+  const [now] = useState(() => new Date());
   const toneStyles = {
     amber: {
       accent: "#fbbf24",
@@ -107,7 +109,6 @@ export function RatingPanel({
     yDomain = [900, 1100];
     yTicks = [900, 950, 1000, 1050, 1100];
   }
-  const now = new Date();
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
   const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0);
   const xDomain: ["dataMin", "dataMax"] | [number, number] = hasData
