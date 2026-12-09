@@ -72,17 +72,15 @@ export function CreateUserPanel() {
         <SuccessToast {...successToast} onClose={() => setSuccessToast(null)} />
       )}
 
-      <section className="group relative mb-3 overflow-hidden rounded-2xl border border-white/10 bg-[#101112] shadow-[0_12px_36px_rgba(0,0,0,0.2)]">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(52,211,153,0.12),transparent_48%)]" />
-
+      <section className="group dashboard-panel relative mb-3 overflow-hidden border-t-2 border-t-violet-300">
         <div className="relative flex flex-col gap-3 p-3.5 sm:flex-row sm:items-center sm:justify-between sm:p-4">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-300/15 bg-emerald-300/10 text-emerald-200 shadow-inner shadow-emerald-200/5">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-violet-300/25 bg-violet-300/10 text-violet-300">
               <UserPlus className="h-[18px] w-[18px]" aria-hidden="true" />
             </div>
 
             <div className="min-w-0">
-              <p className="text-xs font-semibold tracking-wide text-emerald-200/75 uppercase">
+              <p className="text-xs font-semibold tracking-wide text-violet-300/75 uppercase">
                 Admin tools
               </p>
               <h2 className="mt-0.5 truncate text-sm font-semibold tracking-tight text-white/90">
@@ -97,7 +95,7 @@ export function CreateUserPanel() {
                 type="submit"
                 form="create-user-form"
                 disabled={createUser.isPending}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-300 px-3 py-1.5 text-xs font-semibold tracking-wide text-[#07120d] shadow-[0_6px_20px_rgba(52,211,153,0.12)] transition-colors hover:bg-emerald-200 focus-visible:ring-2 focus-visible:ring-emerald-300/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#101112] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-violet-300 px-3 py-1.5 text-xs font-semibold tracking-wide text-[#120e18] transition-colors hover:bg-violet-200 focus-visible:ring-2 focus-visible:ring-violet-300/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--app-surface)] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {createUser.isPending ? (
                   <>
@@ -117,10 +115,10 @@ export function CreateUserPanel() {
               type="button"
               onClick={handleToggle}
               aria-expanded={open}
-              className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold tracking-wide transition-colors focus-visible:ring-2 focus-visible:ring-emerald-300/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#101112] focus-visible:outline-none ${
+              className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold tracking-wide transition-colors focus-visible:ring-2 focus-visible:ring-violet-300/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--app-surface)] focus-visible:outline-none ${
                 open
-                  ? "border border-white/15 bg-white/[0.05] text-white/75 hover:border-emerald-200/30 hover:bg-white/[0.09] hover:text-white"
-                  : "bg-emerald-300 text-[#07120d] shadow-[0_6px_20px_rgba(52,211,153,0.16)] hover:bg-emerald-200"
+                  ? "border border-white/15 bg-white/[0.05] text-white/75 hover:border-violet-300/30 hover:bg-violet-300/[0.08] hover:text-white"
+                  : "bg-violet-300 text-[#120e18] hover:bg-violet-200"
               }`}
             >
               {open ? (
@@ -150,7 +148,7 @@ export function CreateUserPanel() {
                   htmlFor="new-user-username"
                   className="block text-xs font-medium text-white/70"
                 >
-                  Username <span className="text-emerald-200">*</span>
+                  Username <span className="text-violet-300">*</span>
                 </label>
 
                 <div className="relative">
@@ -164,7 +162,7 @@ export function CreateUserPanel() {
                     onChange={(event) => setUsername(event.target.value)}
                     placeholder="e.g. alex-smith"
                     autoComplete="username"
-                    className="h-9 w-full rounded-lg border border-white/10 bg-white/[0.04] pr-4 pl-10 text-xs text-white transition placeholder:text-white/25 hover:border-white/15 hover:bg-white/[0.06] focus:border-emerald-300/50 focus:bg-white/[0.06] focus:ring-2 focus:ring-emerald-300/10 focus:outline-none"
+                    className="h-9 w-full rounded-lg border border-[var(--app-border)] bg-white/[0.04] pr-4 pl-10 text-xs text-white transition placeholder:text-white/25 hover:border-violet-300/40 hover:bg-white/[0.06] focus:border-violet-300/70 focus:bg-white/[0.06] focus:ring-2 focus:ring-violet-300/10 focus:outline-none"
                     required
                   />
                 </div>
@@ -175,7 +173,7 @@ export function CreateUserPanel() {
                   htmlFor="new-user-password"
                   className="block text-xs font-medium text-white/70"
                 >
-                  Temporary password <span className="text-emerald-200">*</span>
+                  Temporary password <span className="text-violet-300">*</span>
                 </label>
 
                 <div className="relative">
@@ -192,7 +190,7 @@ export function CreateUserPanel() {
                     }
                     autoComplete="new-password"
                     placeholder="Set an initial password"
-                    className="h-9 w-full rounded-lg border border-white/10 bg-white/[0.04] pr-11 pl-10 text-xs text-white transition placeholder:text-white/25 hover:border-white/15 hover:bg-white/[0.06] focus:border-emerald-300/50 focus:bg-white/[0.06] focus:ring-2 focus:ring-emerald-300/10 focus:outline-none"
+                    className="h-9 w-full rounded-lg border border-[var(--app-border)] bg-white/[0.04] pr-11 pl-10 text-xs text-white transition placeholder:text-white/25 hover:border-violet-300/40 hover:bg-white/[0.06] focus:border-violet-300/70 focus:bg-white/[0.06] focus:ring-2 focus:ring-violet-300/10 focus:outline-none"
                     required
                   />
 
@@ -225,7 +223,7 @@ export function CreateUserPanel() {
                     onClick={() => setRole("GUEST")}
                     className={`inline-flex items-center justify-center gap-1.5 rounded-md border border-transparent px-2 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-sky-400/70 focus-visible:outline-none ${
                       role === "GUEST"
-                        ? "border-sky-400/40 bg-[linear-gradient(145deg,rgba(56,189,248,0.18),#0f0f0f_85%)] text-sky-400 shadow-[0_0_14px_rgba(56,189,248,0.18)]"
+                        ? "border-sky-400/40 bg-sky-400/10 text-sky-300"
                         : "text-sky-100/70 hover:bg-sky-300/10 hover:text-sky-100"
                     }`}
                   >
@@ -236,10 +234,10 @@ export function CreateUserPanel() {
                     type="button"
                     aria-pressed={role === "ADMIN"}
                     onClick={() => setRole("ADMIN")}
-                    className={`inline-flex items-center justify-center gap-1.5 rounded-md border border-transparent px-2 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-amber-400/70 focus-visible:outline-none ${
+                    className={`inline-flex items-center justify-center gap-1.5 rounded-md border border-transparent px-2 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-violet-300/70 focus-visible:outline-none ${
                       role === "ADMIN"
-                        ? "border-amber-400/40 bg-[linear-gradient(145deg,rgba(251,191,36,0.18),#0f0f0f_85%)] text-amber-400 shadow-[0_0_14px_rgba(251,191,36,0.18)]"
-                        : "text-amber-100/70 hover:bg-amber-300/10 hover:text-amber-100"
+                        ? "border-violet-300/40 bg-violet-300/10 text-violet-300"
+                        : "text-violet-100/70 hover:bg-violet-300/10 hover:text-violet-100"
                     }`}
                   >
                     <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
