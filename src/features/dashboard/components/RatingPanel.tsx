@@ -64,13 +64,9 @@ export function RatingPanel({
   const toneStyles = {
     amber: {
       accent: "#fcd34d",
-      panel:
-        "border-[#718b78]/30 bg-gradient-to-br from-[#19221e] via-[#121916] to-[#0f100f]",
     },
     sky: {
       accent: "#7dd3fc",
-      panel:
-        "border-[#718b78]/30 bg-gradient-to-br from-[#19221e] via-[#121916] to-[#0f100f]",
     },
   }[tone];
   const hasData = Boolean(points && points.length > 0);
@@ -131,9 +127,7 @@ export function RatingPanel({
       ];
 
   return (
-    <section
-      className={`rounded-[1.5rem] border p-5 shadow-[0_0_0_1px_rgba(255,255,255,0.03),0_16px_40px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.05)] ${toneStyles.panel}`}
-    >
+    <section className="dashboard-panel p-5">
       <div className="flex h-6 items-center justify-between">
         <h2
           className="flex items-center gap-2 text-sm font-semibold"

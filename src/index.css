@@ -60,6 +60,16 @@
 :root {
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
+  --app-page: #0b0b0b;
+  --app-surface: #111713;
+  --app-border: rgba(113, 139, 120, 0.32);
+  --app-accent: #9fb7a5;
+  --app-text: #f5f7f5;
+  --app-muted: #b7c0ba;
+  --app-active: rgba(113, 139, 120, 0.16);
+  --app-panel-start: #19221e;
+  --app-panel-middle: #121916;
+  --app-panel-end: #0f100f;
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
@@ -151,6 +161,21 @@
 @layer components {
   .page-title {
     @apply text-[1.75rem] leading-9 font-bold tracking-tight text-white;
+  }
+
+  .dashboard-panel {
+    border: 1px solid var(--app-border);
+    border-radius: 1.5rem;
+    background: linear-gradient(
+      to bottom right,
+      var(--app-panel-start),
+      var(--app-panel-middle),
+      var(--app-panel-end)
+    );
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.03),
+      0 16px 40px rgba(0, 0, 0, 0.3),
+      inset 0 1px 0 rgba(255, 255, 255, 0.05);
   }
 }
 

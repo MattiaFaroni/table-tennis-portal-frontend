@@ -11,19 +11,20 @@ type CroppedAreaPixels = {
 };
 
 export interface AvatarCropperModalProps {
-  initialAvatar?: string | null;
+  initialFile: File;
+  initialImage: string;
   onClose: () => void;
   onSave: (file: File) => void;
 }
 
 export function AvatarCropperModal({
-  initialAvatar,
+  initialFile,
+  initialImage,
   onClose,
   onSave,
 }: AvatarCropperModalProps) {
-  const [image, setImage] = useState<string | null>(initialAvatar ?? null);
-  const [hasSelectedFile, setHasSelectedFile] = useState(false);
-  const [selectedFileName, setSelectedFileName] = useState<string | null>(null);
+  const [image, setImage] = useState<string | null>(initialImage);
+  const [selectedFileName, setSelectedFileName] = useState(initialFile.name);
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
   const [croppedAreaPixels, setCroppedAreaPixels] =
@@ -74,8 +75,8 @@ export function AvatarCropperModal({
     objectUrlRef.current = url;
 
     setImage(url);
-    setHasSelectedFile(true);
     setSelectedFileName(file.name);
+    event.target.value = "";
     setCrop({ x: 0, y: 0 });
     setZoom(1);
     setCroppedAreaPixels(null);
@@ -89,7 +90,7 @@ export function AvatarCropperModal({
   }
 
   function handleSave() {
-    if (!hasSelectedFile || !imgRef.current || !croppedAreaPixels) {
+    if (!imgRef.current || !croppedAreaPixels) {
       return;
     }
 
@@ -131,64 +132,56 @@ export function AvatarCropperModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#08070b]/80 p-4 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/75 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="avatar-cropper-title"
       onMouseDown={onClose}
     >
       <div
-        className="my-auto w-full max-w-md overflow-hidden rounded-[1.5rem] border border-violet-300/20 bg-[radial-gradient(ellipse_at_100%_0%,rgba(139,92,246,0.12),transparent_38%),linear-gradient(145deg,#19161f,#100f12_62%)] shadow-[0_24px_80px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.06)]"
+        className="my-auto w-full max-w-sm overflow-hidden rounded-[1.5rem] border border-[var(--app-border)] bg-[var(--app-surface)] shadow-[0_24px_64px_rgba(0,0,0,0.5)]"
         onMouseDown={(event) => event.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-white/[0.07] px-5 py-4">
+        <div className="flex items-center justify-between gap-4 border-b border-[var(--app-border)] px-4 py-3">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-violet-300/15 bg-violet-300/10 text-violet-200">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-[var(--app-border)] bg-[var(--app-active)] text-[var(--app-accent)]">
               <ImagePlus aria-hidden="true" className="size-5" />
             </span>
             <div className="min-w-0">
               <h2
                 id="avatar-cropper-title"
-                className="text-sm font-semibold tracking-tight text-white"
+                className="text-sm font-semibold tracking-tight text-[var(--app-text)]"
               >
                 Update your avatar
               </h2>
-              <p className="mt-1 text-xs text-white/45">
-                Choose a photo and frame it just right.
-              </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="flex size-8 shrink-0 items-center justify-center rounded-lg text-white/45 transition hover:bg-white/[0.07] hover:text-white focus-visible:ring-2 focus-visible:ring-violet-300/60 focus-visible:outline-none"
+            className="flex size-11 shrink-0 items-center justify-center rounded-full text-[var(--app-muted)] transition-colors hover:bg-[var(--app-active)] hover:text-[var(--app-text)] focus-visible:ring-2 focus-visible:ring-[var(--app-accent)] focus-visible:outline-none motion-reduce:transition-none lg:size-10"
             aria-label="Close avatar editor"
           >
             <X aria-hidden="true" className="size-4" />
           </button>
         </div>
 
-        <div className="space-y-4 p-5">
-          <div>
-            <p className="mb-2 text-[10px] font-semibold tracking-[0.14em] text-white/45 uppercase">
-              Photo
-            </p>
-            <div className="flex min-w-0 items-center gap-3 rounded-xl border border-white/[0.08] bg-black/20 p-2">
-              <button
-                type="button"
-                onClick={handleChooseFile}
-                className="inline-flex h-9 shrink-0 items-center gap-2 rounded-lg border border-violet-200/20 bg-violet-300/10 px-3 text-xs font-semibold text-violet-100 transition hover:border-violet-200/35 hover:bg-violet-300/15 focus-visible:ring-2 focus-visible:ring-violet-300/60 focus-visible:outline-none"
-              >
-                <ImagePlus aria-hidden="true" className="size-3.5" />
-                Choose photo
-              </button>
-              <span
-                className="min-w-0 truncate text-xs text-white/55"
-                title={selectedFileName ?? undefined}
-              >
-                {selectedFileName ?? "No photo selected"}
-              </span>
-            </div>
+        <div className="space-y-4 p-4">
+          <div className="flex min-w-0 items-center gap-3">
+            <button
+              type="button"
+              onClick={handleChooseFile}
+              className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full border border-[var(--app-border)] bg-[var(--app-active)] px-3 text-xs font-medium text-[var(--app-accent)] transition-colors hover:border-[var(--app-accent)] hover:text-[var(--app-text)] focus-visible:ring-2 focus-visible:ring-[var(--app-accent)] focus-visible:outline-none motion-reduce:transition-none lg:h-10"
+            >
+              <ImagePlus aria-hidden="true" className="size-3.5" />
+              Change photo
+            </button>
+            <span
+              className="min-w-0 truncate text-xs text-[var(--app-muted)]"
+              title={selectedFileName ?? undefined}
+            >
+              {selectedFileName ?? "No photo selected"}
+            </span>
           </div>
 
           <input
@@ -199,17 +192,9 @@ export function AvatarCropperModal({
             className="sr-only"
           />
 
-          {image && hasSelectedFile && (
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <p className="text-[10px] font-semibold tracking-[0.14em] text-white/45 uppercase">
-                  Crop preview
-                </p>
-                <span className="rounded-full border border-violet-200/15 bg-violet-300/[0.07] px-2 py-1 text-[10px] font-medium text-violet-100/70">
-                  1:1 · round
-                </span>
-              </div>
-              <div className="relative mx-auto aspect-square w-full max-w-64 overflow-hidden rounded-2xl border border-violet-200/20 bg-[#09080b] shadow-[0_0_0_4px_rgba(167,139,250,0.04)]">
+          {image && (
+            <div className="space-y-4">
+              <div className="relative mx-auto aspect-square w-full max-w-72 overflow-hidden rounded-2xl border border-[var(--app-border)] bg-[#0b0f0c] shadow-[0_0_0_4px_rgba(113,139,120,0.08)]">
                 <Cropper
                   image={image}
                   crop={crop}
@@ -234,19 +219,19 @@ export function AvatarCropperModal({
                 />
               </div>
 
-              <div className="rounded-xl border border-white/[0.07] bg-black/15 px-3 py-2.5">
+              <div>
                 <div className="mb-2 flex items-center justify-between gap-3">
                   <label
                     htmlFor="avatar-zoom"
-                    className="flex items-center gap-1.5 text-xs font-medium text-white/70"
+                    className="flex items-center gap-1.5 text-xs font-medium text-[var(--app-text)]"
                   >
                     <ZoomIn
                       aria-hidden="true"
-                      className="size-3.5 text-violet-200/80"
+                      className="size-3.5 text-[var(--app-accent)]"
                     />
                     Zoom
                   </label>
-                  <span className="text-[10px] font-medium text-white/40 tabular-nums">
+                  <span className="text-xs font-medium text-[var(--app-muted)] tabular-nums">
                     {zoom.toFixed(1)}×
                   </span>
                 </div>
@@ -258,37 +243,19 @@ export function AvatarCropperModal({
                   step={0.1}
                   value={zoom}
                   onChange={(event) => setZoom(Number(event.target.value))}
-                  className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-white/15 accent-violet-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet-300"
+                  className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-white/15 accent-[var(--app-accent)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--app-accent)]"
                   aria-label="Zoom avatar crop"
                 />
-                <p className="mt-2 text-[10px] text-white/40">
-                  Drag the photo to reposition it.
-                </p>
               </div>
-            </div>
-          )}
-
-          {!hasSelectedFile && image && (
-            <div className="rounded-xl border border-dashed border-violet-200/15 bg-violet-300/[0.035] px-4 py-6 text-center">
-              <ImagePlus
-                aria-hidden="true"
-                className="mx-auto size-5 text-violet-200/60"
-              />
-              <p className="mt-2 text-xs font-medium text-white/75">
-                Pick a photo to get started
-              </p>
-              <p className="mt-1 text-[10px] text-white/40">
-                You can reposition and zoom before saving.
-              </p>
             </div>
           )}
         </div>
 
-        <div className="flex justify-end gap-2 border-t border-white/[0.07] bg-black/10 px-5 py-4">
+        <div className="flex justify-end gap-2 border-t border-[var(--app-border)] px-4 py-3">
           <button
             type="button"
             onClick={onClose}
-            className="h-9 rounded-lg border border-white/10 px-3 text-xs font-medium text-white/65 transition hover:border-white/20 hover:bg-white/[0.04] hover:text-white focus-visible:ring-2 focus-visible:ring-violet-300/60 focus-visible:outline-none"
+            className="inline-flex h-11 items-center justify-center rounded-full border border-transparent px-4 text-xs font-medium text-[var(--app-muted)] transition-colors hover:bg-[var(--app-active)] hover:text-[var(--app-text)] focus-visible:ring-2 focus-visible:ring-[var(--app-accent)] focus-visible:outline-none motion-reduce:transition-none lg:h-10"
           >
             Cancel
           </button>
@@ -296,8 +263,8 @@ export function AvatarCropperModal({
           <button
             type="button"
             onClick={handleSave}
-            disabled={!hasSelectedFile || !image || !croppedAreaPixels}
-            className="h-9 rounded-lg border border-violet-200/20 bg-violet-300 px-4 text-xs font-semibold text-[#17111e] shadow-[0_3px_14px_rgba(167,139,250,0.16)] transition hover:bg-violet-200 focus-visible:ring-2 focus-visible:ring-violet-200/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#100f12] focus-visible:outline-none disabled:cursor-not-allowed disabled:border-white/10 disabled:bg-white/10 disabled:text-white/35 disabled:shadow-none"
+            disabled={!image || !croppedAreaPixels}
+            className="inline-flex h-11 items-center justify-center rounded-full border border-[var(--app-accent)] bg-[var(--app-accent)] px-4 text-xs font-semibold text-[var(--app-surface)] shadow-[0_3px_14px_rgba(113,139,120,0.18)] transition-colors hover:border-[var(--app-text)] focus-visible:ring-2 focus-visible:ring-[var(--app-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--app-surface)] focus-visible:outline-none disabled:cursor-not-allowed disabled:border-white/10 disabled:bg-white/10 disabled:text-white/35 disabled:shadow-none lg:h-10"
           >
             Save avatar
           </button>

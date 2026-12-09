@@ -116,11 +116,11 @@ export function DashboardPage() {
   return (
     <>
       {/* Player profile */}
-      <div className="relative isolate mb-2 overflow-hidden rounded-[1.5rem] border border-[#718b78]/30 bg-gradient-to-br from-[#19221e] via-[#121916] to-[#0f100f] p-3 shadow-[0_0_0_1px_rgba(255,255,255,0.03),0_16px_40px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.05)]">
+      <div className="dashboard-panel relative isolate mb-2 overflow-hidden p-3">
         <div className="relative z-10 flex items-start justify-between gap-4">
           <div className="min-w-0 flex-1">
             <h1 className="page-title mt-2">
-              👋 Welcome{" "}
+              Welcome back{" "}
               <span className="text-[#e2bd83]">{username || "—"}</span>
             </h1>
 
@@ -269,7 +269,7 @@ function MatchCategoryCard({
 
   return (
     <section
-      className={`flex h-full flex-col rounded-[1.5rem] border border-t-2 border-[#718b78]/30 bg-gradient-to-br from-[#19221e] via-[#121916] to-[#0f100f] p-3 shadow-[0_0_0_1px_rgba(255,255,255,0.03),0_16px_40px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.05)] ${toneClasses[tone].border}`}
+      className={`dashboard-panel flex h-full flex-col border-t-2 p-3 ${toneClasses[tone].border}`}
     >
       <div className="flex items-center gap-3">
         <span
