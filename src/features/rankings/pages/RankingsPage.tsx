@@ -185,18 +185,18 @@ export function RankingsPage() {
         <SuccessToast {...successToast} onClose={() => setSuccessToast(null)} />
       )}
 
-      <section className="relative mb-3 overflow-hidden rounded-2xl border border-violet-400/25 bg-[radial-gradient(ellipse_at_12%_0%,rgba(167,139,250,0.12),transparent_46%),linear-gradient(135deg,#171717_0%,#0f0f0f_62%)] shadow-[0_0_0_1px_rgba(255,255,255,0.03),0_12px_32px_rgba(0,0,0,0.18)]">
+      <section className="dashboard-panel relative mb-2 overflow-hidden">
         <div className="relative flex flex-col gap-3 p-3.5 sm:flex-row sm:items-center sm:justify-between sm:p-4">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-violet-300/15 bg-violet-300/10 text-violet-200 shadow-inner shadow-violet-200/5">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--app-border)] bg-[var(--app-active)] text-[var(--app-accent)]">
               <Trophy className="h-[18px] w-[18px]" aria-hidden="true" />
             </div>
 
             <div className="min-w-0">
-              <p className="text-xs font-semibold tracking-wide text-violet-200/75 uppercase">
+              <p className="text-xs font-semibold tracking-wide text-[var(--app-accent)] uppercase">
                 Leaderboard
               </p>
-              <h1 className="mt-0.5 text-sm font-semibold tracking-tight text-white/90">
+              <h1 className="mt-0.5 truncate text-sm font-semibold tracking-tight text-white/90">
                 Rankings
               </h1>
             </div>
@@ -204,9 +204,9 @@ export function RankingsPage() {
 
           <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-end">
             {myPosition && (
-              <div className="flex h-[38px] items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-3 text-xs text-white/60">
+              <div className="flex min-h-9 items-center gap-1.5 rounded-xl border border-white/10 bg-black/20 px-3 text-xs text-white/60">
                 <span>Rank</span>
-                <span className="font-semibold text-white">
+                <span className="font-semibold text-[var(--app-accent)]">
                   #{myPosition.rank ?? "—"}
                 </span>
                 <span className="text-white/25">·</span>
@@ -219,26 +219,17 @@ export function RankingsPage() {
 
             <div
               aria-label="Match type"
-              className="relative inline-grid w-fit grid-cols-2 items-center gap-1 rounded-xl border border-white/10 bg-white/5 p-1"
+              className="inline-grid w-fit grid-cols-2 items-center gap-1 rounded-xl border border-white/10 bg-white/5 p-1"
             >
-              <span
-                aria-hidden="true"
-                className={cn(
-                  "pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-lg border transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
-                  type === "SINGLE"
-                    ? "translate-x-0 border-amber-400/40 bg-[linear-gradient(145deg,rgba(251,191,36,0.18),#0f0f0f_85%)] shadow-[0_0_14px_rgba(251,191,36,0.18)]"
-                    : "translate-x-full border-sky-400/40 bg-[linear-gradient(145deg,rgba(56,189,248,0.18),#0f0f0f_85%)] shadow-[0_0_14px_rgba(56,189,248,0.18)]"
-                )}
-              />
               <button
                 type="button"
                 aria-pressed={type === "SINGLE"}
                 onClick={() => handleTypeChange("SINGLE")}
                 className={cn(
-                  "relative z-10 inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors duration-300 ease-in-out",
+                  "relative inline-flex items-center justify-center gap-1.5 rounded-lg border border-transparent px-3 py-1.5 text-xs font-medium transition-colors duration-300 ease-in-out",
                   type === "SINGLE"
-                    ? "text-amber-400"
-                    : "text-white/60 hover:text-white"
+                    ? "border-amber-400/40 bg-amber-400/10 text-amber-400"
+                    : "text-white/60 hover:bg-white/[0.05] hover:text-white"
                 )}
               >
                 <UserRound aria-hidden="true" className="size-3.5" />
@@ -250,10 +241,10 @@ export function RankingsPage() {
                 aria-pressed={type === "DOUBLE"}
                 onClick={() => handleTypeChange("DOUBLE")}
                 className={cn(
-                  "relative z-10 inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors duration-300 ease-in-out",
+                  "relative inline-flex items-center justify-center gap-1.5 rounded-lg border border-transparent px-3 py-1.5 text-xs font-medium transition-colors duration-300 ease-in-out",
                   type === "DOUBLE"
-                    ? "text-sky-400"
-                    : "text-white/60 hover:text-white"
+                    ? "border-sky-400/40 bg-sky-400/10 text-sky-400"
+                    : "text-white/60 hover:bg-white/[0.05] hover:text-white"
                 )}
               >
                 <Users aria-hidden="true" className="size-3.5" />
@@ -296,7 +287,7 @@ export function RankingsPage() {
                   type="button"
                   disabled={page <= 0 || leaderboardQuery.isFetching}
                   onClick={handlePreviousPage}
-                  className="inline-flex items-center justify-center rounded-full border border-white/10 px-3 py-1.5 text-xs font-medium text-white/60 transition-colors duration-300 ease-in-out hover:bg-white/[0.05] hover:text-white focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+                  className="inline-flex min-h-9 items-center justify-center rounded-lg border border-white/10 px-3 py-1.5 text-xs font-medium text-white/60 transition-colors duration-300 ease-in-out hover:bg-white/[0.05] hover:text-white focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Previous
                 </button>
@@ -307,7 +298,7 @@ export function RankingsPage() {
                     page >= totalPages - 1 || leaderboardQuery.isFetching
                   }
                   onClick={handleNextPage}
-                  className="inline-flex items-center justify-center rounded-full border border-white/10 px-3 py-1.5 text-xs font-medium text-white/60 transition-colors duration-300 ease-in-out hover:bg-white/[0.05] hover:text-white focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+                  className="inline-flex min-h-9 items-center justify-center rounded-lg border border-white/10 px-3 py-1.5 text-xs font-medium text-white/60 transition-colors duration-300 ease-in-out hover:bg-white/[0.05] hover:text-white focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Next
                 </button>
