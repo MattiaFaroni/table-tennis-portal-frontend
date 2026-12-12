@@ -38,14 +38,14 @@ export function SignInPage() {
 
         <div className="mt-6 w-full">
           <AuthCard>
-            <div className="mb-7">
+            <div className="mb-5">
               <AuthHeader
                 title="Welcome back"
                 subtitle="Sign in to pick up where your next match begins."
               />
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-5">
+            <form onSubmit={handleSubmit} className="space-y-4">
               <TextField
                 id="username"
                 label="Username"

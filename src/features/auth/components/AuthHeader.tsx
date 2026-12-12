@@ -8,7 +8,9 @@ export function AuthHeader({ title, subtitle }: AuthHeaderProps) {
     <div className="text-left">
       <h1 className="page-title">{title}</h1>
       {subtitle && (
-        <p className="mt-2 text-sm leading-5 text-white/55">{subtitle}</p>
+        <p className="mt-2 text-sm leading-5 text-[var(--app-muted)]">
+          {subtitle}
+        </p>
       )}
     </div>
   );

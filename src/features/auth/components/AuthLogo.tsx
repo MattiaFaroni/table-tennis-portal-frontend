@@ -8,10 +8,10 @@ export function AuthLogo() {
         className="h-10 w-10 shrink-0 object-contain"
       />
       <div>
-        <p className="text-xs font-semibold tracking-[0.06em] text-white">
+        <p className="text-sm font-semibold tracking-[0.06em] text-[var(--app-text)]">
           Table Tennis Portal
         </p>
-        <p className="mt-0.5 text-xs tracking-wide text-white/40 uppercase">
+        <p className="mt-0.5 text-xs tracking-wide text-[var(--app-accent)] uppercase">
           Your game, in focus
         </p>
       </div>

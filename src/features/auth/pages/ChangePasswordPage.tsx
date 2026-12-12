@@ -57,14 +57,14 @@ export function ChangePasswordPage() {
 
         <div className="mt-6 w-full">
           <AuthCard>
-            <div className="mb-7">
+            <div className="mb-5">
               <AuthHeader
                 title="Change password"
                 subtitle="Please update your password to continue."
               />
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-5">
+            <form onSubmit={handleSubmit} className="space-y-4">
               <PasswordField
                 id="currentPassword"
                 label="Current password"
