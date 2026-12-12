@@ -6,6 +6,7 @@ interface AdminPanelProps {
   title: string;
   open: boolean;
   onToggle: () => void;
+  dataCreateMatchPanel?: boolean;
   headerActions?: ReactNode;
   children: ReactNode;
 }
@@ -14,6 +15,7 @@ interface AdminPanelSaveButtonProps {
   formId: string;
   isPending: boolean;
   pendingLabel: string;
+  isDisabled?: boolean;
   showSpinner?: boolean;
 }
 
@@ -28,11 +30,16 @@ export function AdminPanel({
   title,
   open,
   onToggle,
+  dataCreateMatchPanel = false,
   headerActions,
   children,
 }: AdminPanelProps) {
   return (
-    <section className="group dashboard-panel relative mb-3 overflow-hidden border-t-2 border-t-violet-300">
+    <section
+      data-create-match-panel={dataCreateMatchPanel ? "" : undefined}
+      data-open={dataCreateMatchPanel ? String(open) : undefined}
+      className="group dashboard-panel relative mb-3 overflow-hidden border-t-2 border-t-violet-300"
+    >
       <div className="relative flex flex-col gap-3 p-3.5 sm:flex-row sm:items-center sm:justify-between sm:p-4">
         <div className="flex min-w-0 items-center gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-violet-300/25 bg-violet-300/10 text-violet-300">
@@ -89,13 +96,14 @@ export function AdminPanelSaveButton({
   formId,
   isPending,
   pendingLabel,
+  isDisabled = false,
   showSpinner = false,
 }: AdminPanelSaveButtonProps) {
   return (
     <button
       type="submit"
       form={formId}
-      disabled={isPending}
+      disabled={isPending || isDisabled}
       className="inline-flex items-center justify-center gap-2 rounded-xl bg-violet-300 px-3 py-1.5 text-xs font-semibold tracking-wide text-[#120e18] transition-colors hover:bg-violet-200 focus-visible:ring-2 focus-visible:ring-violet-300/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--app-surface)] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
     >
       {isPending ? (

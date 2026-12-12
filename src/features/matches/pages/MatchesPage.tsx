@@ -309,31 +309,38 @@ export function MatchesPage() {
       />
 
       {showHeadToHead && headToHeadQuery.isPending && (
-        <div className="mt-4 mb-2 flex items-center gap-2">
-          <div className="inline-flex items-center rounded-lg border border-white/[0.07] bg-white/[0.025] px-2.5 py-1 text-[10px] font-medium text-white/50">
-            Loading head-to-head…
-          </div>
+        <div className="dashboard-panel mb-3 p-3 text-xs text-white/60 sm:p-4">
+          Loading head-to-head…
         </div>
       )}
 
       {showHeadToHead && headToHeadQuery.isError && (
-        <div className="mt-4 mb-2 flex items-center gap-2">
-          <div className="inline-flex items-center rounded-lg border border-rose-400/20 bg-rose-400/[0.06] px-2.5 py-1 text-[10px] font-medium text-rose-300">
-            Unable to load head-to-head statistics.
-          </div>
+        <div className="mb-3 rounded-2xl border border-red-500/20 bg-red-500/10 p-3 text-xs text-red-300 sm:p-4">
+          Unable to load head-to-head statistics.
         </div>
       )}
 
       {showHeadToHead && headToHeadQuery.isSuccess && (
-        <div className="mt-4 mb-2 flex items-center gap-2">
-          <div className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.07] bg-white/[0.025] px-2.5 py-1 text-[10px] font-semibold text-white/85 tabular-nums">
-            <span className="text-emerald-400">{headToHeadWins} Wins</span>
-            <span className="text-white/25">·</span>
-            <span className="text-rose-400">{headToHeadLosses} Losses</span>
-            <span className="text-white/25">·</span>
-            <span>{headToHeadWinRate}% Win rate</span>
+        <dl className="dashboard-panel mb-3 flex min-h-9 items-center justify-between gap-3 px-3 text-xs">
+          <div className="flex min-w-0 items-center gap-1.5 whitespace-nowrap">
+            <dt className="text-xs text-white/50">Wins</dt>
+            <dd className="font-semibold text-emerald-300 tabular-nums">
+              {headToHeadWins}
+            </dd>
           </div>
-        </div>
+          <div className="flex min-w-0 items-center gap-1.5 whitespace-nowrap">
+            <dt className="text-xs text-white/50">Losses</dt>
+            <dd className="font-semibold text-rose-300 tabular-nums">
+              {headToHeadLosses}
+            </dd>
+          </div>
+          <div className="flex min-w-0 items-center gap-1.5 whitespace-nowrap">
+            <dt className="text-xs text-white/50">Win rate</dt>
+            <dd className="font-semibold text-[var(--app-accent)] tabular-nums">
+              {headToHeadWinRate}%
+            </dd>
+          </div>
+        </dl>
       )}
 
       <div ref={matchesAreaRef} className="min-w-0">
@@ -363,7 +370,7 @@ export function MatchesPage() {
                 onClick={() =>
                   setPage((currentPage) => Math.max(0, currentPage - 1))
                 }
-                className="inline-flex items-center justify-center rounded-full border border-white/10 px-3 py-1.5 text-xs font-medium text-white/60 transition-colors duration-300 ease-in-out hover:bg-white/[0.05] hover:text-white focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex min-h-9 items-center justify-center rounded-lg border border-white/10 px-3 py-1.5 text-xs font-medium text-white/60 transition-colors duration-300 ease-in-out hover:bg-white/[0.05] hover:text-white focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Previous
               </button>
@@ -372,7 +379,7 @@ export function MatchesPage() {
                 type="button"
                 disabled={isLastPage || matchesQuery.isFetching}
                 onClick={() => setPage((currentPage) => currentPage + 1)}
-                className="inline-flex items-center justify-center rounded-full border border-white/10 px-3 py-1.5 text-xs font-medium text-white/60 transition-colors duration-300 ease-in-out hover:bg-white/[0.05] hover:text-white focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex min-h-9 items-center justify-center rounded-lg border border-white/10 px-3 py-1.5 text-xs font-medium text-white/60 transition-colors duration-300 ease-in-out hover:bg-white/[0.05] hover:text-white focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Next
               </button>
