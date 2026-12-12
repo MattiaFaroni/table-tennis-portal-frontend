@@ -30,24 +30,24 @@ export function SuccessToast({
 
   return (
     <div
-      className="pointer-events-none fixed inset-0 z-50 grid items-start justify-items-center px-4 pt-4"
+      className="pointer-events-none fixed inset-x-0 top-4 z-50 flex justify-center px-4 sm:top-6"
       aria-live="polite"
       aria-atomic="true"
     >
       <div
         role="status"
-        className={`success-toast pointer-events-auto ${isExiting ? "success-toast-exit" : "success-toast-enter"} relative flex w-full max-w-sm items-start gap-3 overflow-hidden rounded-2xl border border-emerald-300/20 bg-[#111411]/95 p-4 text-white shadow-[0_16px_48px_rgba(0,0,0,0.5)] backdrop-blur-xl`}
+        className={`dashboard-panel success-toast pointer-events-auto ${isExiting ? "success-toast-exit" : "success-toast-enter"} relative flex w-full max-w-sm items-start gap-3 overflow-hidden p-4 text-white`}
       >
-        <div className="absolute inset-y-0 left-0 w-1 bg-emerald-300" />
-        <div className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-full border border-emerald-300/25 bg-emerald-300/10 text-emerald-200">
+        <div className="absolute inset-y-0 left-0 w-1 bg-[var(--app-accent)]" />
+        <div className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl border border-[var(--app-border)] bg-[var(--app-active)] text-[var(--app-accent)]">
           <CheckCircle2 className="size-5" aria-hidden="true" />
         </div>
 
         <div className="min-w-0 flex-1 pt-0.5">
-          <p className="text-xs font-semibold tracking-[0.16em] text-emerald-200/75 uppercase">
+          <p className="text-xs font-semibold tracking-wide text-[var(--app-accent)] uppercase">
             Completed successfully
           </p>
-          <p className="mt-1 text-sm font-semibold text-white">{title}</p>
+          <p className="mt-1 text-sm font-semibold text-white/90">{title}</p>
           <p className="mt-1 text-xs leading-relaxed text-white/60">
             {description}
           </p>
@@ -56,7 +56,7 @@ export function SuccessToast({
         <button
           type="button"
           onClick={() => setIsExiting(true)}
-          className="shrink-0 rounded-lg p-1 text-white/40 transition hover:bg-white/[0.07] hover:text-white/80 focus-visible:ring-2 focus-visible:ring-emerald-300/70 focus-visible:outline-none"
+          className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-white/55 transition hover:bg-white/[0.07] hover:text-white focus-visible:ring-2 focus-visible:ring-[var(--app-accent)]/70 focus-visible:outline-none"
           aria-label="Close notification"
         >
           <X className="size-4" aria-hidden="true" />
