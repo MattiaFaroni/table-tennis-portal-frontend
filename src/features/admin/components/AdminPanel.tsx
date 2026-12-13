@@ -23,7 +23,7 @@ export const adminPanelLabelClassName =
   "block text-xs font-medium text-white/70";
 
 export const adminPanelInputClassName =
-  "h-9 w-full rounded-lg border border-[var(--app-border)] bg-white/[0.04] text-xs text-white transition placeholder:text-white/25 hover:border-violet-300/40 hover:bg-white/[0.06] focus:border-violet-300/70 focus:bg-white/[0.06] focus:ring-2 focus:ring-violet-300/10 focus:outline-none";
+  "form-field w-full border border-[var(--app-border)] bg-white/[0.04] text-xs text-white transition placeholder:text-white/25 hover:border-violet-300/40 hover:bg-white/[0.06] focus:border-violet-300/70 focus:bg-white/[0.06] focus:ring-2 focus:ring-violet-300/10 focus:outline-none";
 
 export function AdminPanel({
   icon: Icon,
@@ -50,7 +50,7 @@ export function AdminPanel({
             <p className="text-xs font-semibold tracking-wide text-violet-300/75 uppercase">
               Admin tools
             </p>
-            <h2 className="mt-0.5 truncate text-sm font-semibold tracking-tight text-white/90">
+            <h2 className="text-section-title mt-0.5 truncate font-semibold tracking-tight text-white/90">
               {title}
             </h2>
           </div>

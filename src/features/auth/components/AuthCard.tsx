@@ -5,9 +5,5 @@ interface AuthCardProps {
 }
 
 export function AuthCard({ children }: AuthCardProps) {
-  return (
-    <div className="dashboard-panel p-4 sm:p-5">
-      {children}
-    </div>
-  );
+  return <div className="dashboard-panel p-4 sm:p-5">{children}</div>;
 }

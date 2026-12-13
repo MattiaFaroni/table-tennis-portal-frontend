@@ -127,10 +127,10 @@ export function RatingPanel({
       ];
 
   return (
-    <section className="dashboard-panel p-5">
+    <section className="dashboard-panel h-full p-5">
       <div className="flex h-6 items-center justify-between">
         <h2
-          className="flex items-center gap-2 text-sm font-semibold"
+          className="text-section-title flex items-center gap-2 font-semibold"
           style={{ color: toneStyles.accent }}
         >
           <span
@@ -145,7 +145,7 @@ export function RatingPanel({
       <div className="mt-2 p-4">
         <div className="grid grid-cols-3 border-y border-white/10">
           <div className="h-[3.75rem] py-2">
-            <p className="flex items-center gap-1.5 text-[10px] leading-3 font-medium tracking-wide text-white/55 uppercase">
+            <p className="flex items-center gap-1.5 text-xs leading-3 font-medium tracking-wide text-white/55 uppercase">
               <CircleDot
                 aria-hidden="true"
                 className="size-3"
@@ -163,7 +163,7 @@ export function RatingPanel({
           </div>
 
           <div className="h-[3.75rem] border-l border-white/10 px-3 py-2">
-            <p className="flex items-center gap-1.5 text-[10px] leading-3 font-medium tracking-wide text-white/55 uppercase">
+            <p className="flex items-center gap-1.5 text-xs leading-3 font-medium tracking-wide text-white/55 uppercase">
               <Trophy aria-hidden="true" className="size-3 text-white/35" />
               Peak
             </p>
@@ -174,7 +174,7 @@ export function RatingPanel({
           </div>
 
           <div className="h-[3.75rem] border-l border-white/10 px-3 py-2">
-            <p className="flex items-center gap-1.5 text-[10px] leading-3 font-medium tracking-wide text-white/55 uppercase">
+            <p className="flex items-center gap-1.5 text-xs leading-3 font-medium tracking-wide text-white/55 uppercase">
               <ArrowDown aria-hidden="true" className="size-3 text-white/35" />
               Lowest
             </p>
@@ -228,7 +228,7 @@ export function RatingPanel({
                 tickFormatter={hasData ? formatAxisDate : formatEmptyAxisDate}
                 tick={{
                   fill: "#888",
-                  fontSize: 11,
+                  fontSize: 12,
                 }}
                 tickLine={false}
                 axisLine={{
@@ -242,7 +242,7 @@ export function RatingPanel({
                 ticks={yTicks}
                 tick={{
                   fill: "#888",
-                  fontSize: 11,
+                  fontSize: 12,
                 }}
                 tickLine={false}
                 axisLine={{
@@ -273,7 +273,7 @@ export function RatingPanel({
                   borderRadius: 12,
                   border: `1px solid ${toneStyles.accent}55`,
                   padding: "8px 10px",
-                  fontSize: 11,
+                  fontSize: 12,
                   color: "#fff",
                 }}
               />
@@ -309,7 +309,7 @@ export function RatingPanel({
           </ResponsiveContainer>
           {!hasData && (
             <div className="pointer-events-none absolute inset-3 flex items-end justify-center pb-8">
-              <span className="rounded-full border border-white/10 bg-[#111]/90 px-3 py-1.5 text-[11px] text-white/50 shadow-lg backdrop-blur-sm">
+              <span className="rounded-full border border-white/10 bg-[#111]/90 px-3 py-1.5 text-xs text-white/50 shadow-lg backdrop-blur-sm">
                 No rating data yet
               </span>
             </div>

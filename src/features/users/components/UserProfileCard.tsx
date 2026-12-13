@@ -141,7 +141,7 @@ export function UserProfileCard({
           <section className="dashboard-panel flex min-h-0 flex-1 flex-col overflow-hidden p-3">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0 flex-1">
-                <h2 className="flex min-w-0 items-center gap-1.5 text-left text-sm font-semibold tracking-tight text-white">
+                <h2 className="text-section-title flex min-w-0 items-center gap-1.5 text-left font-semibold tracking-tight text-white">
                   <UserRound
                     aria-hidden="true"
                     className="size-4 shrink-0 text-[var(--app-accent)]"
@@ -149,7 +149,7 @@ export function UserProfileCard({
                   <span className="truncate">{username || "—"}</span>
                 </h2>
                 <div
-                  className="relative mt-3 inline-grid w-fit grid-cols-2 items-center gap-1 rounded-xl border border-white/10 bg-white/5 p-1"
+                  className="match-type-switch relative mt-3 w-fit"
                   aria-label="Match type"
                 >
                   <button
@@ -251,7 +251,7 @@ export function UserProfileCard({
                   {currentLastMatch && (
                     <span
                       className={cn(
-                        "shrink-0 rounded-full px-2 py-1 text-[10px] font-semibold",
+                        "shrink-0 rounded-full px-2 py-1 text-xs font-semibold",
                         currentLastMatch.userWon === true
                           ? "bg-emerald-400/10 text-emerald-200"
                           : currentLastMatch.userWon === false
@@ -320,7 +320,7 @@ export function UserProfileCard({
                   <div className="mt-2 flex items-center justify-end">
                     <span
                       className={cn(
-                        "text-[10px] font-semibold tabular-nums",
+                        "text-xs font-semibold tabular-nums",
                         currentLastMatch.ratingDelta > 0
                           ? "text-emerald-200"
                           : currentLastMatch.ratingDelta < 0
@@ -342,7 +342,7 @@ export function UserProfileCard({
             >
               <dl className="grid grid-cols-3 divide-x divide-white/10">
                 <div className="min-w-0 px-2 first:pl-0">
-                  <dt className="truncate text-[10px] font-medium text-white/55">
+                  <dt className="truncate text-xs font-medium text-white/55">
                     Matches
                   </dt>
                   <dd className="mt-1 text-lg leading-5 font-semibold text-white tabular-nums">
@@ -352,13 +352,13 @@ export function UserProfileCard({
                   </dd>
                 </div>
                 <div className="min-w-0 px-2">
-                  <dt className="truncate text-[10px] font-medium text-emerald-200/75">
+                  <dt className="truncate text-xs font-medium text-emerald-200/75">
                     Wins
                   </dt>
                   <dd className="mt-1 text-lg leading-5 font-semibold text-emerald-200 tabular-nums">
                     {viewMode === "SINGLE" ? singleWins : doubleWins}
                   </dd>
-                  <p className="mt-1 truncate text-[10px] text-white/45">
+                  <p className="mt-1 truncate text-xs text-white/45">
                     {(viewMode === "SINGLE"
                       ? singleWinRate
                       : doubleWinRate
@@ -367,13 +367,13 @@ export function UserProfileCard({
                   </p>
                 </div>
                 <div className="min-w-0 px-2 last:pr-0">
-                  <dt className="truncate text-[10px] font-medium text-rose-200/75">
+                  <dt className="truncate text-xs font-medium text-rose-200/75">
                     Losses
                   </dt>
                   <dd className="mt-1 text-lg leading-5 font-semibold text-rose-200 tabular-nums">
                     {viewMode === "SINGLE" ? singleLosses : doubleLosses}
                   </dd>
-                  <p className="mt-1 truncate text-[10px] text-white/45">
+                  <p className="mt-1 truncate text-xs text-white/45">
                     {(
                       100 -
                       (viewMode === "SINGLE" ? singleWinRate : doubleWinRate)

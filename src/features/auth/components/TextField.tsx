@@ -18,7 +18,7 @@ export function TextField({ label, id, ...props }: TextFieldProps) {
       <input
         id={id}
         {...props}
-        className="h-10 w-full rounded-xl border border-[var(--app-border)] bg-black/25 px-3 text-xs text-[var(--app-text)] transition-colors hover:border-[var(--app-accent)]/60 focus-visible:border-[var(--app-accent)] focus-visible:ring-2 focus-visible:ring-[var(--app-accent)]/35 focus-visible:outline-none"
+        className="form-field w-full border border-[var(--app-border)] bg-black/25 text-xs text-[var(--app-text)] transition-colors hover:border-[var(--app-accent)]/60 focus-visible:border-[var(--app-accent)] focus-visible:ring-2 focus-visible:ring-[var(--app-accent)]/35 focus-visible:outline-none"
       />
     </div>
   );

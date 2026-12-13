@@ -150,7 +150,7 @@ export function AvatarCropperModal({
             <div className="min-w-0">
               <h2
                 id="avatar-cropper-title"
-                className="text-sm font-semibold tracking-tight text-[var(--app-text)]"
+                className="text-section-title font-semibold tracking-tight text-[var(--app-text)]"
               >
                 Update your avatar
               </h2>

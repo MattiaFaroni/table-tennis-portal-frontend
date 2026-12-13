@@ -277,7 +277,9 @@ function MatchCategoryCard({
         >
           <Icon aria-hidden="true" className="size-4" />
         </span>
-        <h2 className={`text-sm font-semibold ${toneClasses[tone].text}`}>
+        <h2
+          className={`text-section-title font-semibold ${toneClasses[tone].text}`}
+        >
           {title}
         </h2>
       </div>

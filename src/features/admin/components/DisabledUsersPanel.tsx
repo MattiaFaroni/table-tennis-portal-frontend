@@ -145,10 +145,10 @@ export function DisabledUsersPanel() {
                           <p className="truncate text-xs leading-4 font-medium text-white">
                             {user.username}
                           </p>
-                          <p className="text-[10px] leading-3 text-white/40">
+                          <p className="text-xs leading-3 text-white/40">
                             User ID #{user.id}
                           </p>
-                          <div className="grid grid-cols-2 gap-2 text-[10px] leading-3 text-white/50">
+                          <div className="grid grid-cols-2 gap-2 text-xs leading-3 text-white/50">
                             <span title="Single ELO">
                               Single: {user.singleElo ?? "—"}
                             </span>

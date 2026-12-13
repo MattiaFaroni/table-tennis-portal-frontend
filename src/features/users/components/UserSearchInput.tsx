@@ -108,7 +108,7 @@ export function UserSearchInput({
           aria-hidden="true"
           className="size-4 shrink-0 text-white/65"
         />
-        <h2 className="text-sm font-semibold tracking-tight text-white/90">
+        <h2 className="text-section-title font-semibold tracking-tight text-white/90">
           Choose a player
         </h2>
         <span className="hidden text-xs text-white/40 sm:inline">
@@ -120,7 +120,7 @@ export function UserSearchInput({
         <label htmlFor="user-search" className="sr-only">
           Username
         </label>
-        <div className="flex items-center gap-2 rounded-xl border border-[var(--app-border)] bg-black/25 px-3 transition focus-within:border-[var(--app-accent)]">
+        <div className="form-field flex items-center gap-2 border border-[var(--app-border)] bg-black/25 transition focus-within:border-[var(--app-accent)]">
           <Search
             aria-hidden="true"
             className="size-4 shrink-0 self-center text-white/40"
@@ -132,7 +132,7 @@ export function UserSearchInput({
             onChange={(event) => handleSearchQueryChange(event.target.value)}
             placeholder="Type a username..."
             autoComplete="off"
-            className="h-8 min-w-0 flex-1 bg-transparent text-xs leading-8 text-white outline-none placeholder:text-white/35"
+            className="h-full min-w-0 flex-1 bg-transparent text-xs text-white outline-none placeholder:text-white/35"
           />
           {(searchQuery.trim().length > 0 || hasSelectedUser) && (
             <button

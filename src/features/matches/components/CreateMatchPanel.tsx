@@ -222,7 +222,7 @@ export function CreateMatchPanel() {
               <div
                 role="group"
                 aria-label="Match type"
-                className="relative inline-grid w-fit grid-cols-2 items-center gap-1 rounded-xl border border-white/10 bg-white/[0.03] p-1"
+                className="match-type-switch relative w-fit"
               >
                 <button
                   type="button"

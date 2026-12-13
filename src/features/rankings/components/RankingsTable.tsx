@@ -19,19 +19,19 @@ function getRankStyles(rank: number) {
   switch (rank) {
     case 1:
       return {
-        medal: "text-[14px] leading-none",
+        medal: "text-xs leading-none",
         number: "text-xs font-semibold text-yellow-200",
       };
 
     case 2:
       return {
-        medal: "text-[14px] leading-none",
+        medal: "text-xs leading-none",
         number: "text-xs font-semibold text-gray-100",
       };
 
     case 3:
       return {
-        medal: "text-[14px] leading-none",
+        medal: "text-xs leading-none",
         number: "text-xs font-semibold text-amber-200",
       };
 
@@ -62,7 +62,7 @@ function RankTrend({
 }) {
   if (previousRank == null || previousRank === currentRank) {
     return (
-      <span className="inline-flex h-4 w-4 items-center justify-center text-[10px] text-white/30">
+      <span className="inline-flex h-4 w-4 items-center justify-center text-xs text-white/30">
         —
       </span>
     );
@@ -75,7 +75,7 @@ function RankTrend({
   return (
     <span
       className={cn(
-        "inline-flex items-center justify-center gap-0.5 text-[10px] font-medium",
+        "inline-flex items-center justify-center gap-0.5 text-xs font-medium",
         isUp ? "text-emerald-300" : "text-red-300"
       )}
       title={
@@ -180,7 +180,7 @@ export function RankingsTable({
                     {username}
                   </span>
                   {isCurrentUser && (
-                    <span className="shrink-0 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] tracking-[0.12em] text-white/50 uppercase">
+                    <span className="shrink-0 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-xs tracking-[0.12em] text-white/50 uppercase">
                       You
                     </span>
                   )}
@@ -241,7 +241,7 @@ export function RankingsTable({
                     className="inline-flex h-8 w-8 items-center justify-center rounded-lg p-0 leading-none text-red-400 transition hover:bg-red-500/10 hover:text-red-300 focus-visible:ring-2 focus-visible:ring-red-300/70 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     {isToggling ? (
-                      <span className="text-[10px] leading-none">...</span>
+                      <span className="text-xs leading-none">...</span>
                     ) : (
                       <UserRoundMinus
                         className="h-4 w-4 shrink-0"
@@ -325,7 +325,7 @@ export function RankingsTable({
                       </>
                     ) : (
                       <>
-                        <span className="inline-block w-[14px] text-[14px] leading-none" />
+                        <span className="inline-block w-3.5 text-xs leading-none" />
 
                         <span className={rankStyles.number}>{rank}</span>
                       </>
@@ -347,7 +347,7 @@ export function RankingsTable({
                       </span>
 
                       {isCurrentUser && (
-                        <span className="shrink-0 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] tracking-[0.12em] text-white/50 uppercase">
+                        <span className="shrink-0 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-xs tracking-[0.12em] text-white/50 uppercase">
                           You
                         </span>
                       )}
@@ -402,7 +402,7 @@ export function RankingsTable({
                         className="inline-flex h-8 w-8 items-center justify-center rounded-lg p-0 leading-none text-red-400 transition hover:bg-red-500/10 hover:text-red-300 focus-visible:ring-2 focus-visible:ring-red-300/70 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         {isToggling ? (
-                          <span className="text-[10px] leading-none">...</span>
+                          <span className="text-xs leading-none">...</span>
                         ) : (
                           <UserRoundMinus
                             className="h-4 w-4 shrink-0"

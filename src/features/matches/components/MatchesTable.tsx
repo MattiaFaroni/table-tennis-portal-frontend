@@ -228,7 +228,7 @@ export function MatchesTable({
                     className="inline-flex h-8 w-8 items-center justify-center rounded-lg p-0 text-red-300/70 transition-colors hover:bg-red-500/10 hover:text-red-300 focus-visible:ring-2 focus-visible:ring-red-300/70 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     {isCancelling ? (
-                      <span className="text-[10px]">...</span>
+                      <span className="text-xs">...</span>
                     ) : (
                       <Trash2 className="h-4 w-4" aria-hidden="true" />
                     )}
@@ -354,7 +354,7 @@ export function MatchesTable({
                       className="inline-flex h-8 w-8 items-center justify-center rounded-lg p-0 text-red-300/70 transition-colors hover:bg-red-500/10 hover:text-red-300 focus-visible:ring-2 focus-visible:ring-red-300/70 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       {isCancelling ? (
-                        <span className="text-[10px]">...</span>
+                        <span className="text-xs">...</span>
                       ) : (
                         <Trash2 className="h-4 w-4" aria-hidden="true" />
                       )}

@@ -116,7 +116,7 @@ export function MatchesFilters({
               onChange={(event) => handlePlayerQueryChange(event.target.value)}
               placeholder="Search player"
               className={cn(
-                "h-9 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 text-xs text-white transition outline-none placeholder:text-white/35 hover:border-white/15 hover:bg-white/[0.06] focus:border-[var(--app-accent)]/50 focus:bg-white/[0.06] focus:ring-2 focus:ring-[var(--app-accent)]/15",
+                "form-field w-full border border-white/10 bg-white/[0.04] text-xs text-white transition outline-none placeholder:text-white/35 hover:border-white/15 hover:bg-white/[0.06] focus:border-[var(--app-accent)]/50 focus:bg-white/[0.06] focus:ring-2 focus:ring-[var(--app-accent)]/15",
                 hasSelectedPlayer && "pr-14"
               )}
             />
@@ -185,7 +185,7 @@ export function MatchesFilters({
                 hasSelectedPlayer ? "Search opponent" : "Select a player first"
               }
               className={cn(
-                "h-9 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 text-xs text-white transition outline-none placeholder:text-white/35 hover:border-white/15 hover:bg-white/[0.06] focus:border-[var(--app-accent)]/50 focus:bg-white/[0.06] focus:ring-2 focus:ring-[var(--app-accent)]/15",
+                "form-field w-full border border-white/10 bg-white/[0.04] text-xs text-white transition outline-none placeholder:text-white/35 hover:border-white/15 hover:bg-white/[0.06] focus:border-[var(--app-accent)]/50 focus:bg-white/[0.06] focus:ring-2 focus:ring-[var(--app-accent)]/15",
                 !hasSelectedPlayer && "cursor-not-allowed opacity-40",
                 hasSelectedPlayer && opponentQuery && "pr-14"
               )}
@@ -238,7 +238,7 @@ export function MatchesFilters({
           <legend className="mb-1.5 text-xs font-medium text-white/65">
             Match type
           </legend>
-          <div className="flex gap-1 rounded-xl border border-white/10 bg-white/[0.04] p-1">
+          <div className="match-type-switch">
             {(["ALL", "SINGLE", "DOUBLE"] as const).map((value) => {
               const isSelected = type === value;
               const Icon =

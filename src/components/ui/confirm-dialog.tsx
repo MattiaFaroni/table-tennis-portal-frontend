@@ -91,7 +91,7 @@ export function ConfirmDialog({
           <div className="min-w-0">
             <h2
               id={titleId}
-              className="text-sm font-semibold tracking-tight text-white/90"
+              className="text-section-title font-semibold tracking-tight text-white/90"
             >
               {title}
             </h2>
