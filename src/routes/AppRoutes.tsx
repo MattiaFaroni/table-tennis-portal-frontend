@@ -48,7 +48,7 @@ function withPageSuspense(page: ReactNode) {
         <div
           className="min-h-[60vh]"
           role="status"
-          aria-label="Caricamento sezione"
+          aria-label="Loading section"
         />
       }
     >

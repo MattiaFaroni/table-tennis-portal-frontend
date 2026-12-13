@@ -19,19 +19,9 @@ export const login = async (username: string, password: string) => {
   return { data };
 };
 
-export const logout = () =>
-  apiClient.POST("/api/auth/logout", {
-    params: {
-      cookie: { refreshToken: "" },
-    },
-  });
+export const logout = () => apiClient.POST("/api/auth/logout");
 
-export const refreshToken = () =>
-  apiClient.POST("/api/auth/refresh", {
-    params: {
-      cookie: { refreshToken: "" },
-    },
-  });
+export const refreshToken = () => apiClient.POST("/api/auth/refresh");
 
 export const changePassword = async (
   currentPassword: string,

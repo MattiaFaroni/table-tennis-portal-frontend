@@ -27,18 +27,18 @@ function isAuthEndpoint(url: string) {
 function refreshAccessToken() {
   if (!refreshPromise) {
     refreshPromise = (async () => {
-      const { data, error } = await apiClient.POST("/api/auth/refresh", {
-        params: {
-          cookie: { refreshToken: "" },
-        },
-      });
+      try {
+        const { data, error } = await apiClient.POST("/api/auth/refresh");
 
-      if (error || !data?.accessToken) {
+        if (error || !data?.accessToken) {
+          return null;
+        }
+
+        useAuthStore.getState().setToken(data.accessToken);
+        return data.accessToken;
+      } catch {
         return null;
       }
-
-      useAuthStore.getState().setToken(data.accessToken);
-      return data.accessToken;
     })().finally(() => {
       refreshPromise = null;
     });
