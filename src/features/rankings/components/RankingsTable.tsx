@@ -19,19 +19,19 @@ function getRankStyles(rank: number) {
   switch (rank) {
     case 1:
       return {
-        medal: "text-[14px] leading-none",
+        medal: "text-xs leading-none",
         number: "text-xs font-semibold text-yellow-200",
       };
 
     case 2:
       return {
-        medal: "text-[14px] leading-none",
+        medal: "text-xs leading-none",
         number: "text-xs font-semibold text-gray-100",
       };
 
     case 3:
       return {
-        medal: "text-[14px] leading-none",
+        medal: "text-xs leading-none",
         number: "text-xs font-semibold text-amber-200",
       };
 
@@ -62,7 +62,7 @@ function RankTrend({
 }) {
   if (previousRank == null || previousRank === currentRank) {
     return (
-      <span className="inline-flex h-4 w-4 items-center justify-center text-[10px] text-white/30">
+      <span className="inline-flex h-4 w-4 items-center justify-center text-xs text-white/30">
         —
       </span>
     );
@@ -75,7 +75,7 @@ function RankTrend({
   return (
     <span
       className={cn(
-        "inline-flex items-center justify-center gap-0.5 text-[10px] font-medium",
+        "inline-flex items-center justify-center gap-0.5 text-xs font-medium",
         isUp ? "text-emerald-300" : "text-red-300"
       )}
       title={
@@ -121,14 +121,14 @@ export function RankingsTable({
 }: RankingsTableProps) {
   if (entries.length === 0) {
     return (
-      <div className="rounded-2xl border border-white/10 bg-[#101112] p-3.5 text-xs text-white/60 shadow-[0_0_0_1px_rgba(255,255,255,0.03)] sm:p-4">
+      <div className="dashboard-panel p-3 text-xs text-white/60">
         No rankings available yet.
       </div>
     );
   }
 
   return (
-    <div className="w-full min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-[#101112] p-3.5 shadow-[0_0_0_1px_rgba(255,255,255,0.03)] sm:p-4">
+    <div className="dashboard-panel w-full min-w-0 overflow-hidden p-3">
       <div className="space-y-2 lg:hidden">
         {entries.map((entry, index) => {
           const userId = entry.userId ?? 0;
@@ -152,8 +152,8 @@ export function RankingsTable({
               key={`${type}-${userId}-${rank}-${index}`}
               data-ranking-card
               className={cn(
-                "rounded-xl border border-white/[0.07] bg-white/[0.02] p-3",
-                isCurrentUser && "border-white/15 bg-white/[0.04]"
+                "rounded-xl border border-white/8 bg-black/20 p-3",
+                isCurrentUser && "border-amber-200/30 bg-amber-200/[0.04]"
               )}
             >
               <div className="flex min-w-0 items-center gap-2">
@@ -180,7 +180,7 @@ export function RankingsTable({
                     {username}
                   </span>
                   {isCurrentUser && (
-                    <span className="shrink-0 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] tracking-[0.12em] text-white/50 uppercase">
+                    <span className="shrink-0 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-xs tracking-[0.12em] text-white/50 uppercase">
                       You
                     </span>
                   )}
@@ -230,7 +230,7 @@ export function RankingsTable({
                 ))}
               </div>
 
-              {isAdmin && (
+              {isAdmin && !isCurrentUser && (
                 <div className="mt-2 flex justify-end border-t border-white/[0.07] pt-1">
                   <button
                     type="button"
@@ -241,7 +241,7 @@ export function RankingsTable({
                     className="inline-flex h-8 w-8 items-center justify-center rounded-lg p-0 leading-none text-red-400 transition hover:bg-red-500/10 hover:text-red-300 focus-visible:ring-2 focus-visible:ring-red-300/70 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     {isToggling ? (
-                      <span className="text-[10px] leading-none">...</span>
+                      <span className="text-xs leading-none">...</span>
                     ) : (
                       <UserRoundMinus
                         className="h-4 w-4 shrink-0"
@@ -258,7 +258,7 @@ export function RankingsTable({
 
       <table className="hidden w-full min-w-0 table-fixed border-collapse text-xs leading-5 lg:table">
         <thead>
-          <tr className="border-b border-white/10 text-[10px] font-semibold tracking-[0.08em] text-white/45 uppercase">
+          <tr className="border-b border-white/10 text-xs font-semibold tracking-wide text-white/55 uppercase">
             <th className="w-16 py-2.5 text-left">Rank</th>
 
             <th className="w-10 py-2.5 text-center">{/* Trend */}</th>
@@ -312,7 +312,7 @@ export function RankingsTable({
                 className={cn(
                   "border-t border-white/[0.07] text-white/80 transition-colors hover:bg-white/[0.035]",
                   isCurrentUser &&
-                    "bg-white/[0.03] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)]"
+                    "bg-[linear-gradient(90deg,transparent_0%,rgba(226,189,131,0.06)_16%,rgba(226,189,131,0.06)_84%,transparent_100%)]"
                 )}
               >
                 <td className="py-2.5 text-left">
@@ -325,7 +325,7 @@ export function RankingsTable({
                       </>
                     ) : (
                       <>
-                        <span className="inline-block w-[14px] text-[14px] leading-none" />
+                        <span className="inline-block w-3.5 text-xs leading-none" />
 
                         <span className={rankStyles.number}>{rank}</span>
                       </>
@@ -347,7 +347,7 @@ export function RankingsTable({
                       </span>
 
                       {isCurrentUser && (
-                        <span className="shrink-0 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] tracking-[0.12em] text-white/50 uppercase">
+                        <span className="shrink-0 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-xs tracking-[0.12em] text-white/50 uppercase">
                           You
                         </span>
                       )}
@@ -392,23 +392,25 @@ export function RankingsTable({
 
                 {isAdmin && (
                   <td className="py-2.5 text-center whitespace-nowrap">
-                    <button
-                      type="button"
-                      disabled={isCurrentUser || isToggling || !userId}
-                      onClick={() => onDisableUser?.(userId, username)}
-                      title="Disable user"
-                      aria-label={`Disable ${username}`}
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg p-0 leading-none text-red-400 transition hover:bg-red-500/10 hover:text-red-300 focus-visible:ring-2 focus-visible:ring-red-300/70 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
-                    >
-                      {isToggling ? (
-                        <span className="text-[10px] leading-none">...</span>
-                      ) : (
-                        <UserRoundMinus
-                          className="h-4 w-4 shrink-0"
-                          aria-hidden="true"
-                        />
-                      )}
-                    </button>
+                    {!isCurrentUser && (
+                      <button
+                        type="button"
+                        disabled={isToggling || !userId}
+                        onClick={() => onDisableUser?.(userId, username)}
+                        title="Disable user"
+                        aria-label={`Disable ${username}`}
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg p-0 leading-none text-red-400 transition hover:bg-red-500/10 hover:text-red-300 focus-visible:ring-2 focus-visible:ring-red-300/70 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        {isToggling ? (
+                          <span className="text-xs leading-none">...</span>
+                        ) : (
+                          <UserRoundMinus
+                            className="h-4 w-4 shrink-0"
+                            aria-hidden="true"
+                          />
+                        )}
+                      </button>
+                    )}
                   </td>
                 )}
               </tr>

@@ -1,14 +1,13 @@
 import { useMemo, useState } from "react";
-import {
-  BrushCleaning,
-  ChevronDown,
-  ListPlus,
-  Save,
-  UserRound,
-  Users,
-  X,
-} from "lucide-react";
+import { BrushCleaning, ListPlus, UserRound, Users } from "lucide-react";
 import { SuccessToast } from "@/components/common/SuccessToast";
+import {
+  AdminPanel,
+  AdminPanelSaveButton,
+  adminPanelInputClassName,
+  adminPanelLabelClassName,
+} from "@/features/admin/components/AdminPanel";
+import { cn } from "@/lib/utils";
 import { useCreateMatch } from "../hooks/useCreateMatch";
 import { UserSearchSelect } from "./UserSearchSelect";
 
@@ -193,282 +192,210 @@ export function CreateMatchPanel() {
         <SuccessToast {...successToast} onClose={() => setSuccessToast(null)} />
       )}
 
-      <section
-        data-create-match-panel
-        data-open={open}
-        className="group relative mb-3 rounded-2xl border border-white/10 bg-[#101112] shadow-[0_12px_36px_rgba(0,0,0,0.2)]"
+      <AdminPanel
+        icon={ListPlus}
+        title="Match creation"
+        open={open}
+        onToggle={() => setOpen((value) => !value)}
+        dataCreateMatchPanel
+        headerActions={
+          open && (
+            <AdminPanelSaveButton
+              formId="create-match-form"
+              isPending={createMatch.isPending}
+              isDisabled={
+                missingRequiredPlayers ||
+                hasDuplicates ||
+                invalidScore ||
+                multiplier < 1
+              }
+              pendingLabel="Creating…"
+              showSpinner
+            />
+          )
+        }
       >
-        <div className="pointer-events-none absolute inset-0 rounded-[inherit] bg-[radial-gradient(ellipse_at_top_right,rgba(52,211,153,0.12),transparent_48%)]" />
-
-        <div className="relative flex flex-col gap-3 p-3.5 sm:flex-row sm:items-center sm:justify-between sm:p-4">
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-300/15 bg-emerald-300/10 text-emerald-200 shadow-inner shadow-emerald-200/5">
-              <ListPlus
-                className="h-[18px] w-[18px] translate-x-px"
-                aria-hidden="true"
-              />
-            </div>
-
-            <div className="min-w-0">
-              <p className="text-xs font-semibold tracking-wide text-emerald-200/75 uppercase">
-                Admin tools
-              </p>
-              <h2 className="mt-0.5 truncate text-sm font-semibold tracking-tight text-white/90">
-                Match creation
-              </h2>
-            </div>
-          </div>
-
-          <div className="flex shrink-0 items-center gap-2 self-end sm:self-center">
-            {open && (
-              <button
-                type="submit"
-                form="create-match-form"
-                disabled={
-                  createMatch.isPending ||
-                  missingRequiredPlayers ||
-                  hasDuplicates ||
-                  invalidScore ||
-                  multiplier < 1
-                }
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-300 px-3 py-1.5 text-xs font-semibold tracking-wide text-[#07120d] shadow-[0_6px_20px_rgba(52,211,153,0.12)] transition-colors hover:bg-emerald-200 focus-visible:ring-2 focus-visible:ring-emerald-300/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#101112] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+        <form id="create-match-form" onSubmit={onSubmit} className="space-y-3">
+          <div className="grid items-end gap-4 sm:grid-cols-[minmax(0,1fr)_auto]">
+            <div className="space-y-1.5">
+              <label className={adminPanelLabelClassName}>Match type</label>
+              <div
+                role="group"
+                aria-label="Match type"
+                className="match-type-switch relative w-fit"
               >
-                {createMatch.isPending ? (
-                  <>
-                    <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-r-transparent" />
-                    Creating…
-                  </>
-                ) : (
-                  <>
-                    <Save className="h-3.5 w-3.5" aria-hidden="true" />
-                    Save
-                  </>
-                )}
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={() => setOpen((value) => !value)}
-              aria-expanded={open}
-              className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold tracking-wide transition-colors focus-visible:ring-2 focus-visible:ring-emerald-300/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#101112] focus-visible:outline-none ${
-                open
-                  ? "border border-white/15 bg-white/[0.05] text-white/75 hover:border-emerald-200/30 hover:bg-white/[0.09] hover:text-white"
-                  : "bg-emerald-300 text-[#07120d] shadow-[0_6px_20px_rgba(52,211,153,0.16)] hover:bg-emerald-200"
-              }`}
-            >
-              {open ? (
-                <>
-                  <X className="h-3.5 w-3.5" aria-hidden="true" />
-                  Close
-                </>
-              ) : (
-                <>
-                  <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-                  Open
-                </>
-              )}
-            </button>
-          </div>
-        </div>
-
-        {open && (
-          <form
-            id="create-match-form"
-            onSubmit={onSubmit}
-            className="relative space-y-3 border-t border-white/[0.08] bg-black/15 p-3.5 sm:p-4"
-          >
-            <div className="grid items-end gap-4 sm:grid-cols-[minmax(0,1fr)_auto]">
-              <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-white/70">
-                  Match type
-                </label>
-                <div
-                  role="group"
-                  aria-label="Match type"
-                  className="relative inline-grid w-fit grid-cols-2 items-center gap-1 rounded-xl border border-white/10 bg-white/5 p-1"
+                <button
+                  type="button"
+                  aria-pressed={type === "SINGLE"}
+                  onClick={() => handleTypeChange("SINGLE")}
+                  className={cn(
+                    "inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none",
+                    type === "SINGLE"
+                      ? "border-amber-400/40 bg-amber-400/10 text-amber-400 focus-visible:ring-amber-400/70"
+                      : "border-transparent text-white/60 hover:bg-white/[0.05] hover:text-white focus-visible:ring-violet-300/70"
+                  )}
                 >
-                  <span
-                    aria-hidden="true"
-                    className={`pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-lg border transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                      type === "SINGLE"
-                        ? "translate-x-0 border-amber-400/40 bg-[linear-gradient(145deg,rgba(251,191,36,0.18),#0f0f0f_85%)] shadow-[0_0_14px_rgba(251,191,36,0.18)]"
-                        : "translate-x-full border-sky-400/40 bg-[linear-gradient(145deg,rgba(56,189,248,0.18),#0f0f0f_85%)] shadow-[0_0_14px_rgba(56,189,248,0.18)]"
-                    }`}
-                  />
-                  <button
-                    type="button"
-                    aria-pressed={type === "SINGLE"}
-                    onClick={() => handleTypeChange("SINGLE")}
-                    className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors duration-300 ease-in-out ${
-                      type === "SINGLE"
-                        ? "text-amber-400"
-                        : "text-white/60 hover:text-white"
-                    }`}
-                  >
-                    <UserRound aria-hidden="true" className="size-3.5" />
-                    Single
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={type === "DOUBLE"}
-                    onClick={() => handleTypeChange("DOUBLE")}
-                    className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors duration-300 ease-in-out ${
-                      type === "DOUBLE"
-                        ? "text-sky-300"
-                        : "text-white/60 hover:text-white"
-                    }`}
-                  >
-                    <Users aria-hidden="true" className="size-3.5" />
-                    Double
-                  </button>
-                </div>
+                  <UserRound aria-hidden="true" className="size-3.5" />
+                  Single
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={type === "DOUBLE"}
+                  onClick={() => handleTypeChange("DOUBLE")}
+                  className={cn(
+                    "inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none",
+                    type === "DOUBLE"
+                      ? "border-sky-400/40 bg-sky-400/10 text-sky-400 focus-visible:ring-sky-400/70"
+                      : "border-transparent text-white/60 hover:bg-white/[0.05] hover:text-white focus-visible:ring-violet-300/70"
+                  )}
+                >
+                  <Users aria-hidden="true" className="size-3.5" />
+                  Double
+                </button>
               </div>
+            </div>
 
-              <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-white/70">
-                  Multiplier
-                </label>
+            <div className="space-y-1.5">
+              <label className={adminPanelLabelClassName}>Multiplier</label>
 
-                <div className="flex gap-2">
+              <div className="flex gap-2">
+                <input
+                  type="number"
+                  min={1}
+                  value={multiplier}
+                  onFocus={(event) => event.currentTarget.select()}
+                  onChange={(event) =>
+                    setMultiplier(Math.max(1, Number(event.target.value)))
+                  }
+                  className={`${adminPanelInputClassName} px-3`}
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    resetForm(true);
+                    createMatch.reset();
+                  }}
+                  disabled={createMatch.isPending}
+                  aria-label="Clear all match fields"
+                  title="Clear all fields"
+                  className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[var(--app-border)] bg-white/[0.04] px-3 text-xs font-medium text-white/70 transition hover:border-violet-300/40 hover:bg-violet-300/10 hover:text-violet-100 focus-visible:ring-2 focus-visible:ring-violet-300/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <BrushCleaning className="size-3.5" aria-hidden="true" />
+                  Clear
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="rounded-xl border border-white/10 bg-white/[0.025] p-3.5 sm:p-4">
+              <p className="mb-3 text-xs font-semibold tracking-wide text-violet-200">
+                Team A
+              </p>
+
+              <div className="space-y-3">
+                <UserSearchSelect
+                  key={`team-a-player-1-${formResetKey}`}
+                  label="Player 1"
+                  value={teamA1}
+                  onChange={setTeamA1}
+                />
+
+                {isDouble && (
+                  <UserSearchSelect
+                    key={`team-a-player-2-${formResetKey}`}
+                    label="Player 2"
+                    value={teamA2}
+                    onChange={setTeamA2}
+                  />
+                )}
+
+                <div className="border-t border-white/[0.08] pt-3">
+                  <label className={`mb-1.5 ${adminPanelLabelClassName}`}>
+                    Team A score
+                  </label>
                   <input
                     type="number"
-                    min={1}
-                    value={multiplier}
-                    onFocus={(event) => event.currentTarget.select()}
-                    onChange={(event) =>
-                      setMultiplier(Math.max(1, Number(event.target.value)))
-                    }
-                    className="h-[38px] w-20 rounded-lg border border-white/10 bg-white/[0.04] px-3 text-xs text-white transition hover:border-white/15 hover:bg-white/[0.06] focus:border-emerald-300/50 focus:bg-white/[0.06] focus:ring-2 focus:ring-emerald-300/10 focus:outline-none"
+                    min={0}
+                    value={teamAScore}
+                    onChange={(event) => setTeamAScore(event.target.value)}
+                    className={`${adminPanelInputClassName} px-3`}
+                    required
                   />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      resetForm(true);
-                      createMatch.reset();
-                    }}
-                    disabled={createMatch.isPending}
-                    aria-label="Clear all match fields"
-                    title="Clear all fields"
-                    className="inline-flex h-[38px] shrink-0 items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-3 text-xs font-medium text-white/70 transition hover:border-emerald-300/30 hover:bg-emerald-300/[0.08] hover:text-emerald-100 focus-visible:ring-2 focus-visible:ring-emerald-300/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    <BrushCleaning className="size-3.5" aria-hidden="true" />
-                    Clear
-                  </button>
                 </div>
               </div>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="rounded-xl border border-white/10 bg-white/[0.025] p-3.5 sm:p-4">
-                <p className="mb-3 text-xs font-semibold text-emerald-100/85">
-                  Team A
-                </p>
+            <div className="rounded-xl border border-white/10 bg-white/[0.025] p-3.5 sm:p-4">
+              <p className="mb-3 text-xs font-semibold tracking-wide text-violet-200">
+                Team B
+              </p>
 
-                <div className="space-y-3">
+              <div className="space-y-3">
+                <UserSearchSelect
+                  key={`team-b-player-1-${formResetKey}`}
+                  label="Player 1"
+                  value={teamB1}
+                  onChange={setTeamB1}
+                />
+
+                {isDouble && (
                   <UserSearchSelect
-                    key={`team-a-player-1-${formResetKey}`}
-                    label="Player 1"
-                    value={teamA1}
-                    onChange={setTeamA1}
+                    key={`team-b-player-2-${formResetKey}`}
+                    label="Player 2"
+                    value={teamB2}
+                    onChange={setTeamB2}
                   />
+                )}
 
-                  {isDouble && (
-                    <UserSearchSelect
-                      key={`team-a-player-2-${formResetKey}`}
-                      label="Player 2"
-                      value={teamA2}
-                      onChange={setTeamA2}
-                    />
-                  )}
-
-                  <div className="border-t border-white/[0.08] pt-3">
-                    <label className="mb-1.5 block text-xs font-medium text-white/70">
-                      Team A score
-                    </label>
-                    <input
-                      type="number"
-                      min={0}
-                      value={teamAScore}
-                      onChange={(event) => setTeamAScore(event.target.value)}
-                      className="h-9 w-full rounded-lg border border-white/10 bg-white/[0.04] px-3 text-xs text-white transition hover:border-white/15 hover:bg-white/[0.06] focus:border-emerald-300/50 focus:bg-white/[0.06] focus:ring-2 focus:ring-emerald-300/10 focus:outline-none"
-                      required
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <div className="rounded-xl border border-white/10 bg-white/[0.025] p-3.5 sm:p-4">
-                <p className="mb-3 text-xs font-semibold text-emerald-100/85">
-                  Team B
-                </p>
-
-                <div className="space-y-3">
-                  <UserSearchSelect
-                    key={`team-b-player-1-${formResetKey}`}
-                    label="Player 1"
-                    value={teamB1}
-                    onChange={setTeamB1}
+                <div className="border-t border-white/[0.08] pt-3">
+                  <label className={`mb-1.5 ${adminPanelLabelClassName}`}>
+                    Team B score
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    value={teamBScore}
+                    onChange={(event) => setTeamBScore(event.target.value)}
+                    className={`${adminPanelInputClassName} px-3`}
+                    required
                   />
-
-                  {isDouble && (
-                    <UserSearchSelect
-                      key={`team-b-player-2-${formResetKey}`}
-                      label="Player 2"
-                      value={teamB2}
-                      onChange={setTeamB2}
-                    />
-                  )}
-
-                  <div className="border-t border-white/[0.08] pt-3">
-                    <label className="mb-1.5 block text-xs font-medium text-white/70">
-                      Team B score
-                    </label>
-                    <input
-                      type="number"
-                      min={0}
-                      value={teamBScore}
-                      onChange={(event) => setTeamBScore(event.target.value)}
-                      className="h-9 w-full rounded-lg border border-white/10 bg-white/[0.04] px-3 text-xs text-white transition hover:border-white/15 hover:bg-white/[0.06] focus:border-emerald-300/50 focus:bg-white/[0.06] focus:ring-2 focus:ring-emerald-300/10 focus:outline-none"
-                      required
-                    />
-                  </div>
                 </div>
               </div>
             </div>
+          </div>
 
-            {invalidScore && teamAScore !== "" && teamBScore !== "" && (
-              <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
-                Scores cannot be equal. A winner must be determinable.
-              </div>
-            )}
+          {invalidScore && teamAScore !== "" && teamBScore !== "" && (
+            <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
+              Scores cannot be equal. A winner must be determinable.
+            </div>
+          )}
 
-            {hasDuplicates && (
-              <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
-                The same user cannot appear multiple times in the same match.
-              </div>
-            )}
+          {hasDuplicates && (
+            <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
+              The same user cannot appear multiple times in the same match.
+            </div>
+          )}
 
-            {createMatch.isError && (
-              <div
-                role="alert"
-                className="rounded-lg border border-red-400/20 bg-red-400/[0.08] px-3 py-2 text-xs text-red-200"
-              >
-                {createMatch.error instanceof Error
-                  ? createMatch.error.message
-                  : "Unable to create match"}
-              </div>
-            )}
+          {createMatch.isError && (
+            <div
+              role="alert"
+              className="rounded-lg border border-red-400/20 bg-red-400/[0.08] px-3 py-2 text-xs text-red-200"
+            >
+              {createMatch.error instanceof Error
+                ? createMatch.error.message
+                : "Unable to create match"}
+            </div>
+          )}
 
-            {creationProgress && (
-              <div className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-xs text-white/60">
-                Creating match {creationProgress.done + 1} of{" "}
-                {creationProgress.total}…
-              </div>
-            )}
-          </form>
-        )}
-      </section>
+          {creationProgress && (
+            <div className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-xs text-white/60">
+              Creating match {creationProgress.done + 1} of{" "}
+              {creationProgress.total}…
+            </div>
+          )}
+        </form>
+      </AdminPanel>
     </>
   );
 }

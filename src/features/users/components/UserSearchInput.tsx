@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { Check, Search, UserRoundSearch } from "lucide-react";
 import type { components } from "@/api/schema";
 import { UserAvatar } from "@/features/dashboard/components/UserAvatar";
@@ -15,6 +15,25 @@ interface UserOption {
 
 function isUserOption(user: ApiUser): user is UserOption {
   return typeof user.id === "number" && typeof user.username === "string";
+}
+
+function areUserOptionsEqual(
+  first: UserOption[],
+  second: UserOption[]
+): boolean {
+  return (
+    first.length === second.length &&
+    first.every((user, index) => {
+      const other = second[index];
+
+      return (
+        other != null &&
+        user.id === other.id &&
+        user.username === other.username &&
+        user.avatar === other.avatar
+      );
+    })
+  );
 }
 
 interface UserSearchInputProps {
@@ -43,43 +62,24 @@ export function UserSearchInput({
   const hasSelectedUser = selectedUserId != null;
   const shouldShowResults = searchQuery.trim().length > 1;
 
-  const [stableOptions, setStableOptions] = useState<UserOption[]>([]);
-  const previousQueryRef = useRef(searchQuery);
-  const previousSelectedUserIdRef = useRef(selectedUserId);
+  const [stableOptions, setStableOptions] = useState<UserOption[]>(userOptions);
 
-  useEffect(() => {
-    if (!isSearching) {
-      setStableOptions(userOptions);
-    }
-  }, [userOptions, isSearching]);
-
-  useEffect(() => {
-    if (previousQueryRef.current !== searchQuery && !searchQuery.trim()) {
-      setStableOptions([]);
-    }
-
-    previousQueryRef.current = searchQuery;
-  }, [searchQuery]);
-
-  useEffect(() => {
-    const wasSelected = previousSelectedUserIdRef.current != null;
-    const isNowSelected = selectedUserId != null;
-
-    if (
-      wasSelected &&
-      isNowSelected &&
-      previousSelectedUserIdRef.current !== selectedUserId
-    ) {
-      setStableOptions([]);
-    }
-
-    previousSelectedUserIdRef.current = selectedUserId;
-  }, [selectedUserId]);
+  if (
+    !isSearching &&
+    shouldShowResults &&
+    !areUserOptionsEqual(stableOptions, userOptions)
+  ) {
+    setStableOptions(userOptions);
+  }
 
   const optionsToRender = isSearching ? stableOptions : userOptions;
 
   const handleSearchQueryChange = (value: string) => {
     onChangeSearchQuery(value);
+
+    if (!value.trim() || hasSelectedUser) {
+      setStableOptions([]);
+    }
 
     if (hasSelectedUser) {
       onClearSelection?.();
@@ -87,6 +87,10 @@ export function UserSearchInput({
   };
 
   const handleSelectUser = (user: UserOption) => {
+    if (selectedUserId != null && selectedUserId !== user.id) {
+      setStableOptions([]);
+    }
+
     onSelectUser(user.id, user.username);
     onChangeSearchQuery(user.username);
   };
@@ -98,13 +102,13 @@ export function UserSearchInput({
   };
 
   return (
-    <section className="rounded-2xl border border-violet-400/25 bg-[radial-gradient(ellipse_at_12%_0%,rgba(167,139,250,0.12),transparent_46%),linear-gradient(135deg,#171717_0%,#0f0f0f_62%)] p-3.5 shadow-[0_0_0_1px_rgba(255,255,255,0.03),0_12px_32px_rgba(0,0,0,0.18)] sm:p-4">
+    <section className="dashboard-panel p-3.5 sm:p-4">
       <div className="mb-3 flex items-center gap-2">
         <UserRoundSearch
           aria-hidden="true"
           className="size-4 shrink-0 text-white/65"
         />
-        <h2 className="text-sm font-semibold tracking-tight text-white/90">
+        <h2 className="text-section-title font-semibold tracking-tight text-white/90">
           Choose a player
         </h2>
         <span className="hidden text-xs text-white/40 sm:inline">
@@ -116,7 +120,7 @@ export function UserSearchInput({
         <label htmlFor="user-search" className="sr-only">
           Username
         </label>
-        <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-black/25 px-3 transition focus-within:border-violet-400/40">
+        <div className="form-field flex items-center gap-2 border border-[var(--app-border)] bg-black/25 transition focus-within:border-[var(--app-accent)]">
           <Search
             aria-hidden="true"
             className="size-4 shrink-0 self-center text-white/40"
@@ -128,13 +132,13 @@ export function UserSearchInput({
             onChange={(event) => handleSearchQueryChange(event.target.value)}
             placeholder="Type a username..."
             autoComplete="off"
-            className="h-8 min-w-0 flex-1 bg-transparent text-xs leading-8 text-white outline-none placeholder:text-white/35"
+            className="h-full min-w-0 flex-1 bg-transparent text-xs text-white outline-none placeholder:text-white/35"
           />
           {(searchQuery.trim().length > 0 || hasSelectedUser) && (
             <button
               type="button"
               onClick={handleClear}
-              className="shrink-0 rounded-md px-2 py-1 text-xs text-white/45 transition hover:bg-white/[0.06] hover:text-white/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/70"
+              className="shrink-0 rounded-md px-2 py-1 text-xs text-white/45 transition hover:bg-white/[0.06] hover:text-white/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--app-accent)]"
             >
               Clear
             </button>
@@ -156,10 +160,10 @@ export function UserSearchInput({
                 onClick={() => handleSelectUser(user)}
                 aria-pressed={selectedUserId === user.id}
                 className={cn(
-                  "flex min-w-0 items-center gap-2 rounded-xl border px-2.5 py-1.5 text-left text-xs font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-300",
+                  "flex min-w-0 items-center gap-2 rounded-xl border px-2.5 py-1.5 text-left text-xs font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--app-accent)]",
                   selectedUserId === user.id
-                    ? "border-violet-300/30 bg-violet-300/10 text-white"
-                    : "border-white/[0.07] bg-black/20 text-white/85 hover:border-violet-300/20 hover:bg-white/[0.04]"
+                    ? "border-[var(--app-accent)] bg-[var(--app-active)] text-[var(--app-text)]"
+                    : "border-white/[0.07] bg-black/20 text-white/85 hover:border-[var(--app-border)] hover:bg-white/[0.04]"
                 )}
               >
                 <UserAvatar

@@ -1,5 +1,6 @@
-import { ReactNode } from "react";
+import { useEffect, useId, type ReactNode } from "react";
 import { AlertTriangle } from "lucide-react";
+import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
 
 export interface ConfirmDialogProps {
@@ -29,6 +30,26 @@ export function ConfirmDialog({
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
+  const titleId = useId();
+  const descriptionId = useId();
+
+  useEffect(() => {
+    if (!isOpen || isLoading) {
+      return;
+    }
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        onCancel();
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, isLoading, onCancel]);
+
   if (!isOpen) {
     return null;
   }
@@ -36,10 +57,10 @@ export function ConfirmDialog({
   const defaultIcon = (
     <div
       className={cn(
-        "flex h-11 w-11 shrink-0 items-center justify-center rounded-full",
+        "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border",
         variant === "destructive"
-          ? "bg-red-500/15 text-red-400"
-          : "bg-white/10 text-white"
+          ? "border-red-400/20 bg-red-400/10 text-red-300"
+          : "border-[var(--app-border)] bg-[var(--app-active)] text-[var(--app-accent)]"
       )}
     >
       <AlertTriangle className="h-5 w-5" />
@@ -51,23 +72,33 @@ export function ConfirmDialog({
       ? "bg-red-500/90 text-white hover:bg-red-500"
       : "bg-white text-black hover:bg-white/90";
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex min-h-dvh items-center justify-center bg-black/80 px-4 py-6 backdrop-blur-sm"
       onMouseDown={onCancel}
     >
       <div
         role="dialog"
         aria-modal="true"
-        className="w-full max-w-md rounded-[1.5rem] border border-white/10 bg-[#151515] p-6 shadow-2xl"
+        aria-labelledby={titleId}
+        aria-describedby={descriptionId}
+        className="dashboard-panel w-full max-w-md p-4 sm:p-5"
         onMouseDown={(event) => event.stopPropagation()}
       >
-        <div className="mb-6 flex items-start gap-4">
+        <div className="mb-4 flex items-start gap-3">
           {icon !== undefined ? icon : defaultIcon}
 
-          <div>
-            <h2 className="text-base font-medium text-white">{title}</h2>
-            <div className="mt-1 text-sm leading-5 text-white/60">
+          <div className="min-w-0">
+            <h2
+              id={titleId}
+              className="text-section-title font-semibold tracking-tight text-white/90"
+            >
+              {title}
+            </h2>
+            <div
+              id={descriptionId}
+              className="mt-1 text-xs leading-relaxed text-white/60"
+            >
               {description}
             </div>
           </div>
@@ -78,7 +109,7 @@ export function ConfirmDialog({
             type="button"
             disabled={isLoading}
             onClick={onCancel}
-            className="rounded-full border border-white/10 px-4 py-2 text-sm text-white/70 transition hover:bg-white/5 hover:text-white disabled:opacity-40"
+            className="inline-flex items-center justify-center rounded-xl border border-white/15 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold tracking-wide text-white/75 transition-colors hover:bg-white/[0.08] hover:text-white focus-visible:ring-2 focus-visible:ring-[var(--app-accent)]/70 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
           >
             {cancelLabel}
           </button>
@@ -88,7 +119,7 @@ export function ConfirmDialog({
             disabled={isLoading}
             onClick={onConfirm}
             className={cn(
-              "rounded-full px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50",
+              "inline-flex items-center justify-center rounded-xl px-3 py-1.5 text-xs font-semibold tracking-wide transition-colors focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50",
               confirmButtonClass
             )}
           >
@@ -96,6 +127,7 @@ export function ConfirmDialog({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

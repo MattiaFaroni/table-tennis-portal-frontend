@@ -8,7 +8,7 @@ import {
   Users,
 } from "lucide-react";
 
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 
 import { useLogout } from "@/features/auth/hooks/useLogout";
 import { useAuth } from "@/features/auth/hooks/useAuth";
@@ -62,7 +62,6 @@ export function TopNav() {
   const profileQuery = useMyProfile();
 
   const logoutMutation = useLogout();
-  const navigate = useNavigate();
   const location = useLocation();
 
   const isAdmin =
@@ -75,7 +74,7 @@ export function TopNav() {
   };
 
   return (
-    <header className="mb-4 rounded-[1.5rem] border border-white/[0.09] bg-[#111311]/90 px-4 py-3 shadow-[0_24px_80px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.04)] backdrop-blur-xl">
+    <header className="mb-4 rounded-2xl border border-[var(--app-border)] bg-[var(--app-surface)] px-3 py-2.5 shadow-[0_16px_40px_rgba(0,0,0,0.24)] sm:px-4">
       <div className="relative z-10 flex items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-3">
           <img
@@ -86,28 +85,31 @@ export function TopNav() {
           />
 
           <div className="min-w-0">
-            <p className="truncate text-xs font-semibold tracking-[0.06em] text-white">
+            <p className="truncate text-xs font-semibold tracking-tight text-[var(--app-text)]">
               Table Tennis Portal
             </p>
 
-            <p className="hidden text-xs text-white/45 sm:block">
+            <p className="hidden text-xs text-[var(--app-muted)] sm:block">
               Track matches, ratings and performance
             </p>
           </div>
         </div>
 
-        <nav className="flex items-center gap-2">
+        <nav
+          aria-label="Main navigation"
+          className="flex items-center gap-1.5 sm:gap-2"
+        >
           <DropdownMenu>
             <DropdownMenuTrigger
-              className="group flex items-center gap-2 rounded-full px-3 py-2 text-xs text-white/70 transition hover:bg-white/5 hover:text-white lg:hidden"
+              className="group inline-flex h-11 items-center gap-2 rounded-full border border-transparent px-3 text-xs text-[var(--app-muted)] transition-colors duration-200 hover:bg-[var(--app-active)] hover:text-[var(--app-text)] focus-visible:ring-2 focus-visible:ring-[var(--app-accent)] focus-visible:outline-none motion-reduce:transition-none lg:hidden"
               aria-label="Open navigation menu"
             >
-              <Menu className="h-4 w-4 text-white/65" />
+              <Menu aria-hidden="true" className="h-4 w-4" />
               Menu
             </DropdownMenuTrigger>
             <DropdownMenuContent
               align="end"
-              className="border border-white/10 bg-[#141414] text-white"
+              className="border border-[var(--app-border)] bg-[var(--app-surface)] text-[var(--app-text)]"
             >
               {visibleNavItems.map((item) => {
                 const isActive = location.pathname.startsWith(item.path);
@@ -115,49 +117,59 @@ export function TopNav() {
                 return (
                   <DropdownMenuItem
                     key={`${item.label}-${item.path}`}
-                    onSelect={() => navigate(item.path)}
+                    asChild
                     className={cn(
-                      "group cursor-pointer text-white/65 focus:bg-white/[0.035] focus:text-white",
-                      isActive && "bg-white/[0.06] text-white"
+                      "min-h-11 cursor-pointer text-[var(--app-muted)] focus:bg-[var(--app-active)] focus:text-[var(--app-text)]",
+                      isActive &&
+                        "bg-[var(--app-active)] text-[var(--app-text)]"
                     )}
                   >
-                    {item.icon}
-                    {item.label}
+                    <Link
+                      to={item.path}
+                      aria-current={isActive ? "page" : undefined}
+                    >
+                      {item.icon}
+                      {item.label}
+                    </Link>
                   </DropdownMenuItem>
                 );
               })}
             </DropdownMenuContent>
           </DropdownMenu>
 
-          {visibleNavItems.map((item) => {
-            const isActive = location.pathname.startsWith(item.path);
+          <div className="hidden items-center gap-1 lg:flex">
+            {visibleNavItems.map((item) => {
+              const isActive = location.pathname.startsWith(item.path);
 
-            return (
-              <button
-                key={`${item.label}-${item.path}`}
-                type="button"
-                onClick={() => navigate(item.path)}
-                className={cn(
-                  "group hidden items-center gap-2 rounded-full px-4 py-2 text-xs transition-[background-color,border-color,color] duration-300 ease-in-out lg:flex",
-                  isActive
-                    ? "border border-white/[0.04] bg-white/[0.06] text-white"
-                    : "border border-transparent bg-transparent text-white/65 hover:bg-white/[0.025] hover:text-white"
-                )}
-              >
-                {item.icon}
-                {item.label}
-              </button>
-            );
-          })}
+              return (
+                <Link
+                  key={`${item.label}-${item.path}`}
+                  to={item.path}
+                  aria-current={isActive ? "page" : undefined}
+                  className={cn(
+                    "inline-flex h-10 items-center gap-2 rounded-full border px-3 text-xs transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-[var(--app-accent)] focus-visible:outline-none motion-reduce:transition-none xl:px-4",
+                    isActive
+                      ? "border-[var(--app-border)] bg-[var(--app-active)] text-[var(--app-text)]"
+                      : "border-transparent text-[var(--app-muted)] hover:bg-white/[0.04] hover:text-[var(--app-text)]"
+                  )}
+                >
+                  {item.icon}
+                  {item.label}
+                </Link>
+              );
+            })}
+          </div>
 
           <button
             type="button"
             onClick={handleLogout}
             disabled={logoutMutation.isPending}
-            className="group rounded-full p-2 text-white/70 transition hover:bg-white/[0.025] hover:text-white disabled:opacity-50"
-            aria-label="Logout"
+            className="inline-flex h-11 w-11 items-center justify-center gap-2 rounded-full border border-transparent text-[var(--app-muted)] transition-colors duration-200 hover:border-[var(--app-border)] hover:bg-[var(--app-active)] hover:text-[var(--app-text)] focus-visible:ring-2 focus-visible:ring-[var(--app-accent)] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none lg:h-10 lg:w-auto lg:px-3"
+            aria-label={logoutMutation.isPending ? "Signing out" : "Logout"}
+            title="Logout"
           >
-            <LogOut className="h-4 w-4 text-white/65" />
+            <LogOut aria-hidden="true" className="h-4 w-4" />
+            <span className="hidden text-xs lg:inline">Logout</span>
           </button>
         </nav>
       </div>

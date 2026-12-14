@@ -6,7 +6,14 @@ import { useMyRatingChart } from "../hooks/useMyRatingChart";
 
 import {
   aggregateRatingPoints,
-  type RatingPoint,
+  getCurrentWeekRange,
+  getLowestRating,
+  getPointsInRange,
+  getStreak,
+  getWeeklyElo,
+  getWeeklyEloLabel,
+  normalizeRatingPoints,
+  type StreakType,
 } from "../hooks/aggregateRatingPoints";
 import { getAvatar } from "@/lib/avatar";
 import {
@@ -19,8 +26,6 @@ import {
   UserRound,
   type LucideIcon,
 } from "lucide-react";
-
-type StreakType = "WIN" | "LOSS" | "NONE";
 
 export function DashboardPage() {
   const profileQuery = useMyProfile();
@@ -79,79 +84,23 @@ export function DashboardPage() {
 
   const doublePeak = doubleChart?.peakRating ?? doubleElo;
 
-  const singleRawPoints: RatingPoint[] =
-    singleChart?.points
-      ?.filter(
-        (point) =>
-          point.matchId !== undefined &&
-          point.playedAt !== undefined &&
-          point.ratingAfter !== undefined
-      )
-      .map((point) => ({
-        matchId: point.matchId as number,
-        playedAt: point.playedAt as string,
-        ratingAfter: point.ratingAfter as number,
-      })) ?? [];
-
-  const doubleRawPoints: RatingPoint[] =
-    doubleChart?.points
-      ?.filter(
-        (point) =>
-          point.matchId !== undefined &&
-          point.playedAt !== undefined &&
-          point.ratingAfter !== undefined
-      )
-      .map((point) => ({
-        matchId: point.matchId as number,
-        playedAt: point.playedAt as string,
-        ratingAfter: point.ratingAfter as number,
-      })) ?? [];
+  const singleRawPoints = normalizeRatingPoints(singleChart?.points);
+  const doubleRawPoints = normalizeRatingPoints(doubleChart?.points);
 
   const singlePoints = aggregateRatingPoints(singleRawPoints, 50);
 
   const doublePoints = aggregateRatingPoints(doubleRawPoints, 50);
 
-  const singleLowest =
-    singleRawPoints.length > 0
-      ? Math.min(...singleRawPoints.map((p) => p.ratingAfter), singleCurrent)
-      : singleCurrent;
-
-  const doubleLowest =
-    doubleRawPoints.length > 0
-      ? Math.min(...doubleRawPoints.map((p) => p.ratingAfter), doubleCurrent)
-      : doubleCurrent;
+  const singleLowest = getLowestRating(singleRawPoints, singleCurrent);
+  const doubleLowest = getLowestRating(doubleRawPoints, doubleCurrent);
 
   const hasSingleRatingData = singleRawPoints.length > 0;
 
   const hasDoubleRatingData = doubleRawPoints.length > 0;
 
-  const now = new Date();
-
-  const dayOfWeek = now.getDay();
-  const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
-
-  const startOfWeek = new Date(now);
-  startOfWeek.setDate(now.getDate() + mondayOffset);
-  startOfWeek.setHours(0, 0, 0, 0);
-
-  const endOfWeek = new Date(startOfWeek);
-  endOfWeek.setDate(startOfWeek.getDate() + 6);
-  endOfWeek.setHours(23, 59, 59, 999);
-
-  const startOfWeekMs = startOfWeek.getTime();
-  const endOfWeekMs = endOfWeek.getTime();
-
-  const singleWeeklyPoints = singleRawPoints.filter((point) => {
-    const playedAtMs = new Date(point.playedAt).getTime();
-
-    return playedAtMs >= startOfWeekMs && playedAtMs <= endOfWeekMs;
-  });
-
-  const doubleWeeklyPoints = doubleRawPoints.filter((point) => {
-    const playedAtMs = new Date(point.playedAt).getTime();
-
-    return playedAtMs >= startOfWeekMs && playedAtMs <= endOfWeekMs;
-  });
+  const { start, end } = getCurrentWeekRange();
+  const singleWeeklyPoints = getPointsInRange(singleRawPoints, start, end);
+  const doubleWeeklyPoints = getPointsInRange(doubleRawPoints, start, end);
 
   const singleWeeklyElo = getWeeklyElo(singleRawPoints, singleWeeklyPoints);
 
@@ -167,14 +116,17 @@ export function DashboardPage() {
   return (
     <>
       {/* Player profile */}
-      <div className="mb-2 rounded-[1.5rem] border border-violet-400/25 bg-[radial-gradient(ellipse_at_12%_0%,rgba(167,139,250,0.12),transparent_46%),linear-gradient(135deg,#171717_0%,#0f0f0f_62%)] p-3 shadow-[0_0_0_1px_rgba(255,255,255,0.03),0_12px_32px_rgba(0,0,0,0.18)]">
-        <div className="flex items-start justify-between gap-4">
+      <div className="dashboard-panel relative isolate mb-2 overflow-hidden p-3">
+        <div className="relative z-10 flex items-start justify-between gap-4">
           <div className="min-w-0 flex-1">
-            <h1 className="page-title mt-2">👋 Welcome {username || "—"}</h1>
+            <h1 className="page-title mt-2">
+              Welcome back{" "}
+              <span className="text-[#e2bd83]">{username || "—"}</span>
+            </h1>
 
             <dl
               aria-label="Player insights"
-              className="mt-5 grid grid-cols-4 border-y border-white/10 [&>div+div]:border-l [&>div+div]:border-white/10"
+              className="mt-5 grid grid-cols-4 border-y border-violet-200/15 [&>div+div]:border-l [&>div+div]:border-violet-200/15"
             >
               <InsightRow
                 label="Single win streak"
@@ -298,30 +250,50 @@ function MatchCategoryCard({
   doubles?: number;
 }) {
   const toneClasses = {
-    amber:
-      "border-amber-400/25 bg-gradient-to-br from-amber-400/10 via-[#0f0f0f] to-[#0f0f0f] text-amber-200",
-    sky: "border-sky-400/25 bg-gradient-to-br from-sky-400/10 via-[#0f0f0f] to-[#0f0f0f] text-sky-200",
-    violet:
-      "border-violet-400/25 bg-gradient-to-br from-violet-400/10 via-[#0f0f0f] to-[#0f0f0f] text-violet-200",
+    amber: {
+      text: "text-amber-300",
+      border: "border-t-amber-300",
+      background: "bg-amber-300/10",
+    },
+    sky: {
+      text: "text-sky-300",
+      border: "border-t-sky-300",
+      background: "bg-sky-300/10",
+    },
+    violet: {
+      text: "text-violet-300",
+      border: "border-t-violet-300",
+      background: "bg-violet-300/10",
+    },
   } as const;
 
   return (
     <section
-      className={`flex h-full flex-col rounded-[1.5rem] border p-3 shadow-[0_0_0_1px_rgba(255,255,255,0.03)] ${toneClasses[tone]}`}
+      className={`dashboard-panel flex h-full flex-col border-t-2 p-3 ${toneClasses[tone].border}`}
     >
       <div className="flex items-center gap-3">
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-black/25">
+        <span
+          className={`flex size-8 shrink-0 items-center justify-center rounded-lg ${toneClasses[tone].background} ${toneClasses[tone].text}`}
+        >
           <Icon aria-hidden="true" className="size-4" />
         </span>
-        <h2 className="text-sm font-semibold text-white/90">{title}</h2>
+        <h2
+          className={`text-section-title font-semibold ${toneClasses[tone].text}`}
+        >
+          {title}
+        </h2>
       </div>
 
       <dl className="mt-2">
         {total !== undefined ? (
           <>
             <MatchStatRow label="Total matches" value={total} prominent />
-            <MatchStatRow label="Single" value={singles ?? 0} />
-            <MatchStatRow label="Double" value={doubles ?? 0} />
+            <MatchStatRow
+              label="Single"
+              value={singles ?? 0}
+              labelTone="amber"
+            />
+            <MatchStatRow label="Double" value={doubles ?? 0} labelTone="sky" />
           </>
         ) : (
           <>
@@ -343,104 +315,36 @@ function MatchStatRow({
   label,
   value,
   prominent = false,
+  labelTone,
 }: {
   label: string;
   value: string | number;
   prominent?: boolean;
+  labelTone?: "amber" | "sky";
 }) {
+  const labelToneClasses = {
+    amber: "text-amber-300",
+    sky: "text-sky-300",
+  } as const;
+
   return (
     <div className="flex items-center justify-between gap-3 border-b border-white/10 py-1.5 last:border-0">
-      <dt className="text-xs text-white/55">{label}</dt>
+      <dt
+        className={`text-xs ${labelTone ? labelToneClasses[labelTone] : "text-white/55"}`}
+      >
+        {label}
+      </dt>
       <dd
         className={
           prominent
             ? "text-lg font-semibold text-white"
-            : "text-sm font-medium text-white/90"
+            : `text-sm font-medium ${labelTone ? labelToneClasses[labelTone] : "text-white/90"}`
         }
       >
         {value}
       </dd>
     </div>
   );
-}
-
-function getDeltaForMatch(allPoints: RatingPoint[], point: RatingPoint) {
-  const index = allPoints.findIndex(
-    (candidate) =>
-      candidate.playedAt === point.playedAt &&
-      candidate.ratingAfter === point.ratingAfter
-  );
-
-  if (index <= 0) {
-    return 0;
-  }
-
-  const previousPoint = allPoints[index - 1];
-
-  if (!previousPoint) {
-    return 0;
-  }
-
-  return point.ratingAfter - previousPoint.ratingAfter;
-}
-
-function getWeeklyElo(allPoints: RatingPoint[], weeklyPoints: RatingPoint[]) {
-  const firstWeeklyPoint = weeklyPoints.at(0);
-  const lastWeeklyPoint = weeklyPoints.at(-1);
-
-  if (!firstWeeklyPoint || !lastWeeklyPoint) {
-    return 0;
-  }
-
-  const firstRatingBefore =
-    firstWeeklyPoint.ratingAfter -
-    getDeltaForMatch(allPoints, firstWeeklyPoint);
-
-  return lastWeeklyPoint.ratingAfter - firstRatingBefore;
-}
-
-function getWeeklyEloLabel(weeklyElo: number) {
-  if (weeklyElo === 0) {
-    return "No change";
-  }
-
-  return weeklyElo > 0 ? `+${weeklyElo}` : `${weeklyElo}`;
-}
-
-function getStreak(points: RatingPoint[]) {
-  let type: StreakType = "NONE";
-  let count = 0;
-
-  for (let index = points.length - 1; index > 0; index -= 1) {
-    const currentPoint = points[index];
-    const previousPoint = points[index - 1];
-
-    if (!currentPoint || !previousPoint) {
-      continue;
-    }
-
-    const ratingDelta = currentPoint.ratingAfter - previousPoint.ratingAfter;
-
-    if (ratingDelta === 0) {
-      continue;
-    }
-
-    const result: StreakType = ratingDelta > 0 ? "WIN" : "LOSS";
-
-    if (type === "NONE") {
-      type = result;
-      count = 1;
-      continue;
-    }
-
-    if (type === result) {
-      count += 1;
-    } else {
-      break;
-    }
-  }
-
-  return { type, count };
 }
 
 type BadgeTone = "win" | "loss" | "positive" | "negative" | "neutral";
@@ -465,7 +369,7 @@ function InsightRow({
   };
 
   return (
-    <div className="min-w-0 px-1.5 py-1.5 sm:px-3">
+    <div className="min-w-0 px-1.5 py-1.5 first:rounded-l-lg last:rounded-r-lg sm:px-3">
       <dt className="text-xs leading-3 font-medium tracking-wide break-words text-white/55 uppercase">
         {label}
       </dt>

@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { Trash2 } from "lucide-react";
+import { CircleCheck, CircleX, Trash2 } from "lucide-react";
 
 export interface MatchParticipant {
   userId: number;
@@ -76,27 +76,29 @@ function TeamResult({
   won: boolean;
   ratingDelta?: number;
 }) {
+  const ResultIcon = won ? CircleCheck : CircleX;
+
   return (
     <div className="flex min-w-0 items-center gap-2">
       <span
+        role="img"
+        aria-label={won ? "Won" : "Lost"}
         className={cn(
-          "shrink-0 rounded-lg border px-2 py-0.5 text-[10px] font-medium",
-          won
-            ? "border-emerald-400/40 bg-[linear-gradient(145deg,rgba(52,211,153,0.18),#0f0f0f_85%)] text-emerald-400"
-            : "border-rose-400/40 bg-[linear-gradient(145deg,rgba(251,113,133,0.18),#0f0f0f_85%)] text-rose-400"
+          "inline-flex shrink-0 items-center text-xs font-semibold",
+          won ? "text-emerald-300" : "text-rose-300"
         )}
       >
-        {won ? "Won" : "Lost"}
+        <ResultIcon className="size-3.5" aria-hidden="true" />
       </span>
 
       {ratingDelta != null && (
         <span
           className={cn(
-            "shrink-0 text-[11px] font-medium tabular-nums",
+            "shrink-0 text-xs font-medium tabular-nums",
             ratingDelta > 0
-              ? "text-emerald-300/80"
+              ? "text-emerald-300"
               : ratingDelta < 0
-                ? "text-red-300/80"
+                ? "text-rose-300"
                 : "text-white/40"
           )}
         >
@@ -104,7 +106,12 @@ function TeamResult({
         </span>
       )}
 
-      <span className="min-w-0 truncate text-xs text-white/90">
+      <span
+        className={cn(
+          "min-w-0 truncate text-xs",
+          won ? "font-semibold text-white" : "text-white/70"
+        )}
+      >
         {formatTeamPlayers(participants, teamSide)}
       </span>
     </div>
@@ -119,14 +126,14 @@ export function MatchesTable({
 }: MatchesTableProps) {
   if (matches.length === 0) {
     return (
-      <div className="rounded-2xl border border-white/10 bg-[#101112] p-3.5 text-xs text-white/60 shadow-[0_0_0_1px_rgba(255,255,255,0.03)] sm:p-4">
+      <div className="dashboard-panel p-3.5 text-xs text-white/60 sm:p-4">
         No matches found with the selected filters.
       </div>
     );
   }
 
   return (
-    <div className="w-full min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-[#101112] p-3.5 shadow-[0_0_0_1px_rgba(255,255,255,0.03)] sm:p-4">
+    <div className="dashboard-panel w-full min-w-0 overflow-hidden p-3.5 sm:p-4">
       <div className="space-y-2 lg:hidden">
         {matches.map((match) => {
           const teamAWon = match.winner === "TEAM_A";
@@ -148,24 +155,24 @@ export function MatchesTable({
             <article
               key={match.id}
               data-match-card
-              className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3"
+              className="rounded-xl border border-white/10 bg-black/20 p-3"
             >
               <div className="mb-3 flex min-w-0 items-center justify-between gap-2">
-                <span className="min-w-0 truncate text-[11px] text-white/70 tabular-nums">
+                <span className="min-w-0 truncate text-xs text-white/70 tabular-nums">
                   {formatDateTime(match.playedAt)}
                 </span>
                 <div className="flex shrink-0 items-center gap-2">
                   <span
                     className={cn(
-                      "inline-flex rounded-lg border px-2 py-0.5 text-[10px] font-medium",
+                      "inline-flex rounded-lg border px-2 py-0.5 text-xs font-medium",
                       match.type === "SINGLE"
-                        ? "border-amber-400/40 bg-[linear-gradient(145deg,rgba(251,191,36,0.18),#0f0f0f_85%)] text-amber-400"
-                        : "border-sky-400/40 bg-[linear-gradient(145deg,rgba(56,189,248,0.18),#0f0f0f_85%)] text-sky-400"
+                        ? "border-amber-400/40 bg-amber-400/10 text-amber-400"
+                        : "border-sky-400/40 bg-sky-400/10 text-sky-400"
                     )}
                   >
                     {match.type === "SINGLE" ? "Single" : "Double"}
                   </span>
-                  <span className="inline-flex items-center gap-1 rounded-lg border border-white/[0.07] bg-white/[0.025] px-2 py-1 text-xs font-semibold text-white/85 tabular-nums">
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-white/85 tabular-nums">
                     <span
                       className={
                         teamAWon ? "text-emerald-400" : "text-rose-400"
@@ -187,7 +194,7 @@ export function MatchesTable({
 
               <div className="space-y-2 border-t border-white/[0.07] pt-2">
                 <div className="flex min-w-0 items-center gap-2">
-                  <span className="w-12 shrink-0 text-[10px] font-semibold tracking-wide text-white/35 uppercase">
+                  <span className="w-12 shrink-0 text-xs font-semibold tracking-wide text-white/45 uppercase">
                     Team A
                   </span>
                   <TeamResult
@@ -198,7 +205,7 @@ export function MatchesTable({
                   />
                 </div>
                 <div className="flex min-w-0 items-center gap-2">
-                  <span className="w-12 shrink-0 text-[10px] font-semibold tracking-wide text-white/35 uppercase">
+                  <span className="w-12 shrink-0 text-xs font-semibold tracking-wide text-white/45 uppercase">
                     Team B
                   </span>
                   <TeamResult
@@ -221,7 +228,7 @@ export function MatchesTable({
                     className="inline-flex h-8 w-8 items-center justify-center rounded-lg p-0 text-red-300/70 transition-colors hover:bg-red-500/10 hover:text-red-300 focus-visible:ring-2 focus-visible:ring-red-300/70 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     {isCancelling ? (
-                      <span className="text-[10px]">...</span>
+                      <span className="text-xs">...</span>
                     ) : (
                       <Trash2 className="h-4 w-4" aria-hidden="true" />
                     )}
@@ -235,7 +242,7 @@ export function MatchesTable({
 
       <table className="hidden w-full min-w-0 table-fixed border-collapse text-xs leading-5 lg:table">
         <thead>
-          <tr className="border-b border-white/10 text-[10px] font-semibold tracking-[0.08em] text-white/45 uppercase">
+          <tr className="border-b border-white/10 text-xs font-semibold tracking-wide text-white/55 uppercase">
             <th className="w-40 py-2.5 text-left">Date</th>
 
             <th className="w-20 py-2.5 text-left">Type</th>
@@ -281,17 +288,17 @@ export function MatchesTable({
                 key={match.id}
                 className="border-t border-white/[0.07] text-white/80 transition-colors hover:bg-white/[0.035]"
               >
-                <td className="py-2.5 text-left text-[10px] whitespace-nowrap text-white/60 tabular-nums">
+                <td className="py-2.5 text-left text-xs whitespace-nowrap text-white/60 tabular-nums">
                   {formatDateTime(match.playedAt)}
                 </td>
 
                 <td className="py-2.5 text-left whitespace-nowrap">
                   <span
                     className={cn(
-                      "inline-flex rounded-lg border px-2 py-0.5 text-[10px] font-medium",
+                      "inline-flex rounded-lg border px-2 py-0.5 text-xs font-medium",
                       match.type === "SINGLE"
-                        ? "border-amber-400/40 bg-[linear-gradient(145deg,rgba(251,191,36,0.18),#0f0f0f_85%)] text-amber-400"
-                        : "border-sky-400/40 bg-[linear-gradient(145deg,rgba(56,189,248,0.18),#0f0f0f_85%)] text-sky-400"
+                        ? "border-amber-400/40 bg-amber-400/10 text-amber-400"
+                        : "border-sky-400/40 bg-sky-400/10 text-sky-400"
                     )}
                   >
                     {match.type === "SINGLE" ? "Single" : "Double"}
@@ -317,7 +324,7 @@ export function MatchesTable({
                 </td>
 
                 <td className="py-2.5 text-center whitespace-nowrap">
-                  <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.07] bg-white/[0.025] px-2.5 py-1 font-semibold text-white/85 tabular-nums">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/85 tabular-nums">
                     <span
                       className={
                         teamAWon ? "text-emerald-400" : "text-rose-400"
@@ -347,7 +354,7 @@ export function MatchesTable({
                       className="inline-flex h-8 w-8 items-center justify-center rounded-lg p-0 text-red-300/70 transition-colors hover:bg-red-500/10 hover:text-red-300 focus-visible:ring-2 focus-visible:ring-red-300/70 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       {isCancelling ? (
-                        <span className="text-[10px]">...</span>
+                        <span className="text-xs">...</span>
                       ) : (
                         <Trash2 className="h-4 w-4" aria-hidden="true" />
                       )}

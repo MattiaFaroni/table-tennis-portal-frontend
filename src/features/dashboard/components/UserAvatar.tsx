@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import BoringAvatar from "boring-avatars";
 import { cn } from "@/lib/utils";
 import { AvatarCropperModal } from "./AvatarCropperModal";
@@ -23,6 +23,18 @@ export function UserAvatar({
   const [imageError, setImageError] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [cropperOpen, setCropperOpen] = useState(false);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const selectedImageUrlRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (selectedImageUrlRef.current) {
+        URL.revokeObjectURL(selectedImageUrlRef.current);
+      }
+    };
+  }, []);
 
   const sizeValue =
     size === "2xl"
@@ -51,9 +63,35 @@ export function UserAvatar({
   const shapeClasses = shape === "rounded" ? "rounded-2xl" : "rounded-full";
 
   const handleClick = () => {
-    if (onUpload) {
-      setCropperOpen(true);
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+
+    if (!file) {
+      return;
     }
+
+    if (selectedImageUrlRef.current) {
+      URL.revokeObjectURL(selectedImageUrlRef.current);
+    }
+
+    const imageUrl = URL.createObjectURL(file);
+    selectedImageUrlRef.current = imageUrl;
+    setSelectedImage(imageUrl);
+    setSelectedFile(file);
+    setCropperOpen(true);
+  };
+
+  const clearSelectedImage = () => {
+    if (selectedImageUrlRef.current) {
+      URL.revokeObjectURL(selectedImageUrlRef.current);
+      selectedImageUrlRef.current = null;
+    }
+
+    setSelectedImage(null);
   };
 
   const handleSaveFromCropper = async (file: File) => {
@@ -65,7 +103,15 @@ export function UserAvatar({
     } finally {
       setIsUploading(false);
       setCropperOpen(false);
+      setSelectedFile(null);
+      clearSelectedImage();
     }
+  };
+
+  const handleCloseCropper = () => {
+    setCropperOpen(false);
+    setSelectedFile(null);
+    clearSelectedImage();
   };
 
   const canEdit = !!onUpload;
@@ -135,7 +181,13 @@ export function UserAvatar({
               </svg>
             </button>
 
-            <input type="file" accept="image/*" className="hidden" />
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleFileChange}
+              className="sr-only"
+            />
           </>
         )}
 
@@ -171,12 +223,14 @@ export function UserAvatar({
       </div>
 
       {/* Crop modal */}
-      <AvatarCropperModal
-        open={cropperOpen}
-        initialAvatar={avatar}
-        onClose={() => setCropperOpen(false)}
-        onSave={handleSaveFromCropper}
-      />
+      {cropperOpen && selectedFile && selectedImage && (
+        <AvatarCropperModal
+          initialFile={selectedFile}
+          initialImage={selectedImage}
+          onClose={handleCloseCropper}
+          onSave={handleSaveFromCropper}
+        />
+      )}
     </>
   );
 }
