@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import type { FormEvent } from "react";
 
 import { ArrowRight } from "lucide-react";
 
@@ -12,17 +12,16 @@ import { PrimaryButton } from "../components/PrimaryButton";
 import { useLogin } from "../hooks/useLogin";
 
 export function SignInPage() {
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
-
   const loginMutation = useLogin();
 
-  const handleSubmit = (event: FormEvent) => {
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
+    const formData = new FormData(event.currentTarget);
+
     loginMutation.mutate({
-      username,
-      password,
+      username: String(formData.get("username") ?? ""),
+      password: String(formData.get("password") ?? ""),
     });
   };
 
@@ -48,18 +47,16 @@ export function SignInPage() {
             <form onSubmit={handleSubmit} className="space-y-4">
               <TextField
                 id="username"
+                name="username"
                 label="Username"
                 autoComplete="username"
-                value={username}
-                onChange={(event) => setUsername(event.target.value)}
               />
 
               <PasswordField
                 id="password"
+                name="password"
                 label="Password"
                 autoComplete="current-password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
               />
 
               {errorMessage && (
