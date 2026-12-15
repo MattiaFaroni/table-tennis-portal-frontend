@@ -1,3 +1,5 @@
+import packageJson from "../../../package.json";
+
 const currentYear = new Date().getFullYear();
 
 export function Footer() {
@@ -16,7 +18,8 @@ export function Footer() {
           aria-label="Mattia Faroni on GitHub"
         >
           GitHub
-        </a>
+        </a>{" "}
+        · v{packageJson.version}
       </div>
     </footer>
   );
