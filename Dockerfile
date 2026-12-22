@@ -11,7 +11,7 @@ COPY . .
 RUN npm run build
 
 
-FROM nginx:1.30-alpine AS production
+FROM nginx:1.31-alpine AS production
 
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 
