@@ -1,0 +1,25 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: monthly
+      day: 1
+      time: "08:00"
+      timezone: "Europe/Rome"
+
+  - package-ecosystem: docker
+    directory: "/"
+    schedule:
+      interval: monthly
+      day: 1
+      time: "08:00"
+      timezone: "Europe/Rome"
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly
+      day: 1
+      time: "08:00"
+      timezone: "Europe/Rome"
