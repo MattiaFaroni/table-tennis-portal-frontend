@@ -183,7 +183,7 @@ export function UserSearchInput({
           ) : (
             <span
               role="status"
-              className="rounded-xl border border-white/[0.07] bg-white/[0.025] px-3 py-2 text-xs text-white/45"
+              className="w-full rounded-xl border border-white/[0.07] bg-white/[0.025] px-3 py-4 text-center text-xs text-white/45"
             >
               {isSearching ? "Searching players..." : "No players found."}
             </span>

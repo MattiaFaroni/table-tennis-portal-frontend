@@ -136,7 +136,9 @@ export function MatchesTable({
   if (matches.length === 0) {
     return (
       <div className="dashboard-panel p-3.5 text-xs text-white/60 sm:p-4">
-        No matches found with the selected filters.
+        <div className="rounded-xl border border-white/[0.07] bg-white/[0.025] px-3 py-4 text-center">
+          No matches found with the selected filters.
+        </div>
       </div>
     );
   }
