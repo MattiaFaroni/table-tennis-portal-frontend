@@ -30,6 +30,7 @@ export interface MatchSummary {
 
 interface MatchesTableProps {
   matches: MatchSummary[];
+  highlightedPlayerId?: number | null;
   isAdmin?: boolean;
   onCancelMatch?: (matchId: number) => void;
   cancellingMatchId?: number | null;
@@ -50,17 +51,6 @@ function formatDateTime(iso: string) {
   });
 }
 
-function formatTeamPlayers(
-  participants: MatchParticipant[],
-  teamSide: "TEAM_A" | "TEAM_B"
-) {
-  return participants
-    .filter((participant) => participant.teamSide === teamSide)
-    .sort((first, second) => first.teamPosition - second.teamPosition)
-    .map((participant) => participant.username)
-    .join(" · ");
-}
-
 function formatDelta(delta: number) {
   return delta > 0 ? `+${delta}` : `${delta}`;
 }
@@ -70,13 +60,18 @@ function TeamResult({
   teamSide,
   won,
   ratingDelta,
+  highlightedPlayerId,
 }: {
   participants: MatchParticipant[];
   teamSide: "TEAM_A" | "TEAM_B";
   won: boolean;
   ratingDelta?: number;
+  highlightedPlayerId?: number | null;
 }) {
   const ResultIcon = won ? CircleCheck : CircleX;
+  const teamPlayers = participants
+    .filter((participant) => participant.teamSide === teamSide)
+    .sort((first, second) => first.teamPosition - second.teamPosition);
 
   return (
     <div className="flex min-w-0 items-center gap-2">
@@ -109,10 +104,23 @@ function TeamResult({
       <span
         className={cn(
           "min-w-0 truncate text-xs",
-          won ? "font-semibold text-white" : "text-white/70"
+          won ? "text-white" : "text-white/70"
         )}
       >
-        {formatTeamPlayers(participants, teamSide)}
+        {teamPlayers.map((participant, index) => (
+          <span key={participant.userId}>
+            {index > 0 && " · "}
+            <span
+              className={
+                participant.userId === highlightedPlayerId
+                  ? "font-semibold text-white"
+                  : undefined
+              }
+            >
+              {participant.username}
+            </span>
+          </span>
+        ))}
       </span>
     </div>
   );
@@ -120,6 +128,7 @@ function TeamResult({
 
 export function MatchesTable({
   matches,
+  highlightedPlayerId = null,
   isAdmin = false,
   onCancelMatch,
   cancellingMatchId = null,
@@ -136,7 +145,12 @@ export function MatchesTable({
     <div className="dashboard-panel w-full min-w-0 overflow-hidden p-3.5 sm:p-4">
       <div className="space-y-2 lg:hidden">
         {matches.map((match) => {
-          const teamAWon = match.winner === "TEAM_A";
+          const winningTeam = match.winner;
+          const losingTeam = match.winner === "TEAM_A" ? "TEAM_B" : "TEAM_A";
+          const winningScore =
+            match.winner === "TEAM_A" ? match.teamAScore : match.teamBScore;
+          const losingScore =
+            match.winner === "TEAM_A" ? match.teamBScore : match.teamAScore;
           const teamADelta = match.ratingChanges.find((change) =>
             match.participants.some(
               (player) =>
@@ -173,21 +187,9 @@ export function MatchesTable({
                     {match.type === "SINGLE" ? "Single" : "Double"}
                   </span>
                   <span className="inline-flex items-center gap-1 text-xs font-semibold text-white/85 tabular-nums">
-                    <span
-                      className={
-                        teamAWon ? "text-emerald-400" : "text-rose-400"
-                      }
-                    >
-                      {match.teamAScore}
-                    </span>
+                    <span className="text-emerald-400">{winningScore}</span>
                     <span className="text-white/25">:</span>
-                    <span
-                      className={
-                        !teamAWon ? "text-emerald-400" : "text-rose-400"
-                      }
-                    >
-                      {match.teamBScore}
-                    </span>
+                    <span className="text-rose-400">{losingScore}</span>
                   </span>
                 </div>
               </div>
@@ -195,24 +197,30 @@ export function MatchesTable({
               <div className="space-y-2 border-t border-white/[0.07] pt-2">
                 <div className="flex min-w-0 items-center gap-2">
                   <span className="w-12 shrink-0 text-xs font-semibold tracking-wide text-white/45 uppercase">
-                    Team A
+                    Winner
                   </span>
                   <TeamResult
                     participants={match.participants}
-                    teamSide="TEAM_A"
-                    won={teamAWon}
-                    ratingDelta={teamADelta}
+                    teamSide={winningTeam}
+                    won={true}
+                    highlightedPlayerId={highlightedPlayerId}
+                    ratingDelta={
+                      winningTeam === "TEAM_A" ? teamADelta : teamBDelta
+                    }
                   />
                 </div>
                 <div className="flex min-w-0 items-center gap-2">
                   <span className="w-12 shrink-0 text-xs font-semibold tracking-wide text-white/45 uppercase">
-                    Team B
+                    Loser
                   </span>
                   <TeamResult
                     participants={match.participants}
-                    teamSide="TEAM_B"
-                    won={!teamAWon}
-                    ratingDelta={teamBDelta}
+                    teamSide={losingTeam}
+                    won={false}
+                    highlightedPlayerId={highlightedPlayerId}
+                    ratingDelta={
+                      losingTeam === "TEAM_A" ? teamADelta : teamBDelta
+                    }
                   />
                 </div>
               </div>
@@ -247,9 +255,9 @@ export function MatchesTable({
 
             <th className="w-20 py-2.5 text-left">Type</th>
 
-            <th className="min-w-0 py-2.5 text-left">Team A</th>
+            <th className="min-w-0 py-2.5 text-left">Winner</th>
 
-            <th className="min-w-0 py-2.5 text-left">Team B</th>
+            <th className="min-w-0 py-2.5 text-left">Loser</th>
 
             <th className="w-24 py-2.5 text-center whitespace-nowrap">Score</th>
 
@@ -271,7 +279,12 @@ export function MatchesTable({
               (participant) => participant.teamSide === "TEAM_B"
             );
 
-            const teamAWon = match.winner === "TEAM_A";
+            const winningTeam = match.winner;
+            const losingTeam = match.winner === "TEAM_A" ? "TEAM_B" : "TEAM_A";
+            const winningScore =
+              match.winner === "TEAM_A" ? match.teamAScore : match.teamBScore;
+            const losingScore =
+              match.winner === "TEAM_A" ? match.teamBScore : match.teamAScore;
 
             const teamADelta = match.ratingChanges.find((change) =>
               teamAPlayers.some((player) => player.userId === change.userId)
@@ -308,38 +321,32 @@ export function MatchesTable({
                 <td className="min-w-0 py-2.5 pr-3">
                   <TeamResult
                     participants={match.participants}
-                    teamSide="TEAM_A"
-                    won={teamAWon}
-                    ratingDelta={teamADelta}
+                    teamSide={winningTeam}
+                    won={true}
+                    highlightedPlayerId={highlightedPlayerId}
+                    ratingDelta={
+                      winningTeam === "TEAM_A" ? teamADelta : teamBDelta
+                    }
                   />
                 </td>
 
                 <td className="min-w-0 py-2.5 pr-3">
                   <TeamResult
                     participants={match.participants}
-                    teamSide="TEAM_B"
-                    won={!teamAWon}
-                    ratingDelta={teamBDelta}
+                    teamSide={losingTeam}
+                    won={false}
+                    highlightedPlayerId={highlightedPlayerId}
+                    ratingDelta={
+                      losingTeam === "TEAM_A" ? teamADelta : teamBDelta
+                    }
                   />
                 </td>
 
                 <td className="py-2.5 text-center whitespace-nowrap">
                   <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/85 tabular-nums">
-                    <span
-                      className={
-                        teamAWon ? "text-emerald-400" : "text-rose-400"
-                      }
-                    >
-                      {match.teamAScore}
-                    </span>
+                    <span className="text-emerald-400">{winningScore}</span>
                     <span className="text-white/25">:</span>
-                    <span
-                      className={
-                        !teamAWon ? "text-emerald-400" : "text-rose-400"
-                      }
-                    >
-                      {match.teamBScore}
-                    </span>
+                    <span className="text-rose-400">{losingScore}</span>
                   </span>
                 </td>
 
