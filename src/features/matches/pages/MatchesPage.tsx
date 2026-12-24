@@ -354,7 +354,7 @@ export function MatchesPage() {
           <>
             <MatchesTable
               matches={currentMatches}
-              highlightedPlayerId={hasUserChangedFilter ? activePlayerId : null}
+              highlightedPlayerId={activePlayerId}
               isAdmin={isAdmin}
               onCancelMatch={handleAskCancelMatch}
               cancellingMatchId={
