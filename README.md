@@ -76,3 +76,14 @@ Unknown paths are redirected to `/dashboard`.
 - Access and administrator routes are guarded in the frontend; the backend remains responsible for enforcing authorization.
 - API requests send the access token as a bearer token and include credentials for the HttpOnly refresh cookie. On an unauthorized response, the client attempts one token refresh and request retry; if either fails, it clears the session and redirects to `/login`.
 - Session state is held in memory and restored at startup through the backend. Token validation, cookie policy and password security are handled by the backend; use HTTPS in production.
+
+## Screenshots
+
+Screenshots of the main portal pages; click a link to view the full-size image.
+
+- [Login](screenshots/login.png)
+- [Dashboard](screenshots/dashboard.png)
+- [Matches](screenshots/matches.png)
+- [Rankings](screenshots/rankings.png)
+- [Users](screenshots/users.png)
+- [Manage](screenshots/manage.png)
