@@ -122,7 +122,9 @@ export function RankingsTable({
   if (entries.length === 0) {
     return (
       <div className="dashboard-panel p-3 text-xs text-white/60">
-        No rankings available yet.
+        <div className="rounded-xl border border-white/[0.07] bg-white/[0.025] px-3 py-4 text-center">
+          No rankings available yet.
+        </div>
       </div>
     );
   }
@@ -151,9 +153,11 @@ export function RankingsTable({
             <article
               key={`${type}-${userId}-${rank}-${index}`}
               data-ranking-card
+              aria-current={isCurrentUser ? "true" : undefined}
               className={cn(
-                "rounded-xl border border-white/8 bg-black/20 p-3",
-                isCurrentUser && "border-amber-200/30 bg-amber-200/[0.04]"
+                "rounded-xl border border-white/10 bg-black/20 p-3",
+                isCurrentUser &&
+                  "border-amber-300/60 bg-[linear-gradient(135deg,rgba(252,211,77,0.12),rgba(0,0,0,0.20)_55%)] ring-1 ring-amber-300/10"
               )}
             >
               <div className="flex min-w-0 items-center gap-2">
@@ -176,11 +180,18 @@ export function RankingsTable({
                 <RankingAvatar username={username} avatar={entry.avatar} />
 
                 <div className="flex min-w-0 flex-1 items-center gap-2">
-                  <span className="truncate text-xs text-white/90">
+                  <span
+                    className={cn(
+                      "truncate text-xs",
+                      isCurrentUser
+                        ? "font-semibold text-amber-100"
+                        : "text-white/90"
+                    )}
+                  >
                     {username}
                   </span>
                   {isCurrentUser && (
-                    <span className="shrink-0 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-xs tracking-[0.12em] text-white/50 uppercase">
+                    <span className="shrink-0 rounded-full border border-amber-300/30 bg-amber-300/15 px-2 py-0.5 text-xs font-semibold tracking-[0.12em] text-amber-200 uppercase">
                       You
                     </span>
                   )}
@@ -190,7 +201,12 @@ export function RankingsTable({
                   <div className="text-xs font-semibold tracking-wide text-white/35 uppercase">
                     Rating
                   </div>
-                  <span className="text-sm font-medium text-white/85 tabular-nums">
+                  <span
+                    className={cn(
+                      "text-sm font-medium tabular-nums",
+                      isCurrentUser ? "text-amber-200" : "text-white/85"
+                    )}
+                  >
                     {rating}
                   </span>
                 </div>
@@ -238,7 +254,7 @@ export function RankingsTable({
                     onClick={() => onDisableUser?.(userId, username)}
                     title="Disable user"
                     aria-label={`Disable ${username}`}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg p-0 leading-none text-red-400 transition hover:bg-red-500/10 hover:text-red-300 focus-visible:ring-2 focus-visible:ring-red-300/70 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg p-0 text-red-300/70 transition-colors hover:bg-red-500/10 hover:text-red-300 focus-visible:ring-2 focus-visible:ring-red-300/70 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     {isToggling ? (
                       <span className="text-xs leading-none">...</span>
@@ -259,7 +275,7 @@ export function RankingsTable({
       <table className="hidden w-full min-w-0 table-fixed border-collapse text-xs leading-5 lg:table">
         <thead>
           <tr className="border-b border-white/10 text-xs font-semibold tracking-wide text-white/55 uppercase">
-            <th className="w-16 py-2.5 text-left">Rank</th>
+            <th className="w-16 py-2.5 pr-2 text-left">Rank</th>
 
             <th className="w-10 py-2.5 text-center">{/* Trend */}</th>
 
@@ -309,13 +325,14 @@ export function RankingsTable({
             return (
               <tr
                 key={`${type}-${userId}-${rank}-${index}`}
+                aria-current={isCurrentUser ? "true" : undefined}
                 className={cn(
                   "border-t border-white/[0.07] text-white/80 transition-colors hover:bg-white/[0.035]",
                   isCurrentUser &&
-                    "bg-[linear-gradient(90deg,transparent_0%,rgba(226,189,131,0.06)_16%,rgba(226,189,131,0.06)_84%,transparent_100%)]"
+                    "bg-[linear-gradient(90deg,transparent_0%,rgba(252,211,77,0.04)_8%,rgba(252,211,77,0.12)_24%,rgba(252,211,77,0.08)_46%,rgba(252,211,77,0.04)_68%,transparent_92%)]"
                 )}
               >
-                <td className="py-2.5 text-left">
+                <td className="py-2.5 pr-2 text-left">
                   <div className="flex items-center gap-1">
                     {rank <= 3 ? (
                       <>
@@ -342,12 +359,19 @@ export function RankingsTable({
                     <RankingAvatar username={username} avatar={entry.avatar} />
 
                     <div className="flex min-w-0 items-center gap-2">
-                      <span className="truncate text-xs text-white/90">
+                      <span
+                        className={cn(
+                          "truncate text-xs",
+                          isCurrentUser
+                            ? "font-semibold text-amber-100"
+                            : "text-white/90"
+                        )}
+                      >
                         {username}
                       </span>
 
                       {isCurrentUser && (
-                        <span className="shrink-0 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-xs tracking-[0.12em] text-white/50 uppercase">
+                        <span className="shrink-0 rounded-full border border-amber-300/30 bg-amber-300/15 px-2 py-0.5 text-xs font-semibold tracking-[0.12em] text-amber-200 uppercase">
                           You
                         </span>
                       )}
@@ -356,7 +380,12 @@ export function RankingsTable({
                 </td>
 
                 <td className="py-2.5 text-center">
-                  <span className="text-xs font-medium text-white/85 tabular-nums">
+                  <span
+                    className={cn(
+                      "text-xs font-medium tabular-nums",
+                      isCurrentUser ? "text-amber-200" : "text-white/85"
+                    )}
+                  >
                     {roundedRating}
                   </span>
                 </td>
@@ -399,7 +428,7 @@ export function RankingsTable({
                         onClick={() => onDisableUser?.(userId, username)}
                         title="Disable user"
                         aria-label={`Disable ${username}`}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg p-0 leading-none text-red-400 transition hover:bg-red-500/10 hover:text-red-300 focus-visible:ring-2 focus-visible:ring-red-300/70 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg p-0 text-red-300/70 transition-colors hover:bg-red-500/10 hover:text-red-300 focus-visible:ring-2 focus-visible:ring-red-300/70 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         {isToggling ? (
                           <span className="text-xs leading-none">...</span>

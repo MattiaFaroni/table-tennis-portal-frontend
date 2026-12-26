@@ -52,7 +52,7 @@ export function UsersPage() {
       {usersQuery.isLoading ? (
         <p className="text-xs text-white/60">Loading users…</p>
       ) : usersQuery.isError ? (
-        <div className="rounded-[1.5rem] border border-red-500/20 bg-red-500/10 p-5 text-xs text-red-300">
+        <div className="dashboard-panel border-red-500/20 bg-red-500/10 p-4 text-xs text-red-300">
           Unable to load users.
         </div>
       ) : selectedUserId ==

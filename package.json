@@ -1,7 +1,7 @@
 {
   "name": "table-tennis-portal-frontend",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -18,9 +18,9 @@
     "boring-avatars": "^2.0.4",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "lucide-react": "^1.27.0",
+    "lucide-react": "^1.96.0",
     "openapi-fetch": "^0.17.0",
-    "radix-ui": "^1.6.7",
+    "radix-ui": "^1.9.1",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "react-easy-crop": "^6.2.3",
@@ -32,8 +32,8 @@
     "zustand": "^5.0.14"
   },
   "devDependencies": {
-    "@types/node": "^24.13.3",
-    "@types/react": "^19.2.17",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.1",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.3",
     "openapi-typescript": "^7.13.0",
@@ -41,6 +41,6 @@
     "prettier": "^3.9.9",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "typescript": "^5.9.3",
-    "vite": "^8.1.1"
+    "vite": "^8.4.6"
   }
 }

@@ -74,7 +74,7 @@ export function TopNav() {
   };
 
   return (
-    <header className="mb-4 rounded-2xl border border-[var(--app-border)] bg-[var(--app-surface)] px-3 py-2.5 shadow-[0_16px_40px_rgba(0,0,0,0.24)] sm:px-4">
+    <header className="mb-4 rounded-2xl border border-[var(--app-border)] bg-[var(--app-surface)] px-3 py-2.5 shadow-[0_8px_24px_rgba(0,0,0,0.16)] sm:px-4">
       <div className="relative z-10 flex items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-3">
           <img
