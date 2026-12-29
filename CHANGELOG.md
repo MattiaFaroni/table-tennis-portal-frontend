@@ -1,3 +1,34 @@
+## Version 1.1.1
+
+**Release Date:** 2026-12-29
+
+### New Features
+
+- Refined the matches table, including clearer highlighting for the player selected by the filter.
+- Added a footer to the login page and polished its layout.
+
+## Version 1.1.0
+
+**Release Date:** 2026-12-26
+
+### New Features
+
+- Show match winners first and highlight the filtered player in match results.
+- Highlight the current player in match and ranking tables.
+- Unified table layouts and refined card and navigation shadows for a more consistent interface.
+- Updated project dependencies, dependency-check automation and Docker configuration.
+
+### Dependency Versions
+
+Exact resolved versions from `package-lock.json`:
+
+- **React Router:** 7.18.8
+- **TanStack Query:** 5.108.9
+- **Zustand:** 5.1.1
+- **Radix UI:** 1.9.1
+- **Lucide React:** 1.96.0
+- **Vite:** 8.4.6
+
 ## Version 1.0.0
 
 **Release Date:** 2026-12-15
