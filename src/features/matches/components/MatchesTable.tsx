@@ -101,20 +101,17 @@ function TeamResult({
         </span>
       )}
 
-      <span
-        className={cn(
-          "min-w-0 truncate text-xs",
-          won ? "text-white" : "text-white/70"
-        )}
-      >
+      <span className="min-w-0 truncate text-xs text-white">
         {teamPlayers.map((participant, index) => (
           <span key={participant.userId}>
             {index > 0 && " · "}
             <span
               className={
-                participant.userId === highlightedPlayerId
-                  ? "font-semibold text-white"
-                  : undefined
+                highlightedPlayerId == null
+                  ? undefined
+                  : participant.userId === highlightedPlayerId
+                    ? "font-bold text-white"
+                    : "text-white/70"
               }
             >
               {participant.username}
