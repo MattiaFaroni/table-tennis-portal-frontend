@@ -89,6 +89,10 @@ export function MatchesFilters({
   };
 
   const handleSelectOpponent = (user: UserOption) => {
+    if (user.id === selectedPlayerId) {
+      return;
+    }
+
     onSelectOpponent(user.id, user.username);
 
     onChangeOpponentQuery(user.username);
@@ -223,8 +227,13 @@ export function MatchesFilters({
                       <button
                         key={user.id}
                         type="button"
+                        disabled={user.id === selectedPlayerId}
                         onClick={() => handleSelectOpponent(user)}
-                        className="block w-full border-t border-white/[0.08] px-3 py-2 text-left text-xs text-white/90 transition first:border-t-0 hover:bg-[var(--app-active)]"
+                        className={cn(
+                          "block w-full border-t border-white/[0.08] px-3 py-2 text-left text-xs text-white/90 transition first:border-t-0 hover:bg-[var(--app-active)]",
+                          user.id === selectedPlayerId &&
+                            "cursor-not-allowed opacity-40"
+                        )}
                       >
                         {user.username}
                       </button>

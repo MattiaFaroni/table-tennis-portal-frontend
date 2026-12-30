@@ -7,6 +7,7 @@ import { CreateMatchPanel } from "../components/CreateMatchPanel";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useAllMatches } from "../hooks/useAllMatches";
 import { useCancelMatch } from "../hooks/useCancelMatch";
+import { cn } from "@/lib/utils";
 
 type MatchType = "ALL" | "SINGLE" | "DOUBLE";
 type MatchResult = "ALL" | "WON" | "LOST";
@@ -174,15 +175,20 @@ export function MatchesPage() {
 
   const headToHead = headToHeadQuery.data;
 
-  const headToHeadTotal = headToHead?.totalMatches ?? 0;
+  const singleHeadToHeadTotal = headToHead?.singleMatches ?? 0;
+  const singleHeadToHeadWins = headToHead?.singlePlayerWins ?? 0;
+  const singleHeadToHeadLosses = headToHead?.singleOpponentWins ?? 0;
+  const singleHeadToHeadWinRate =
+    singleHeadToHeadTotal > 0
+      ? Math.round((singleHeadToHeadWins / singleHeadToHeadTotal) * 100)
+      : 0;
 
-  const headToHeadWins = headToHead?.playerWins ?? 0;
-
-  const headToHeadLosses = headToHead?.opponentWins ?? 0;
-
-  const headToHeadWinRate =
-    headToHeadTotal > 0
-      ? Math.round((headToHeadWins / headToHeadTotal) * 100)
+  const doubleHeadToHeadTotal = headToHead?.doubleMatches ?? 0;
+  const doubleHeadToHeadWins = headToHead?.doublePlayerWins ?? 0;
+  const doubleHeadToHeadLosses = headToHead?.doubleOpponentWins ?? 0;
+  const doubleHeadToHeadWinRate =
+    doubleHeadToHeadTotal > 0
+      ? Math.round((doubleHeadToHeadWins / doubleHeadToHeadTotal) * 100)
       : 0;
 
   const isInitialLoading = matchesQuery.isPending && !matchesQuery.data;
@@ -321,26 +327,20 @@ export function MatchesPage() {
       )}
 
       {showHeadToHead && headToHeadQuery.isSuccess && (
-        <dl className="dashboard-panel mb-3 flex min-h-9 items-center justify-between gap-3 px-3 text-xs">
-          <div className="flex min-w-0 items-center gap-1.5 whitespace-nowrap">
-            <dt className="text-xs text-white/50">Wins</dt>
-            <dd className="font-semibold text-emerald-300 tabular-nums">
-              {headToHeadWins}
-            </dd>
-          </div>
-          <div className="flex min-w-0 items-center gap-1.5 whitespace-nowrap">
-            <dt className="text-xs text-white/50">Losses</dt>
-            <dd className="font-semibold text-rose-300 tabular-nums">
-              {headToHeadLosses}
-            </dd>
-          </div>
-          <div className="flex min-w-0 items-center gap-1.5 whitespace-nowrap">
-            <dt className="text-xs text-white/50">Win rate</dt>
-            <dd className="font-semibold text-[var(--app-accent)] tabular-nums">
-              {headToHeadWinRate}%
-            </dd>
-          </div>
-        </dl>
+        <div className="mb-3 grid gap-2 lg:grid-cols-2">
+          <HeadToHeadStats
+            type="SINGLE"
+            wins={singleHeadToHeadWins}
+            losses={singleHeadToHeadLosses}
+            winRate={singleHeadToHeadWinRate}
+          />
+          <HeadToHeadStats
+            type="DOUBLE"
+            wins={doubleHeadToHeadWins}
+            losses={doubleHeadToHeadLosses}
+            winRate={doubleHeadToHeadWinRate}
+          />
+        </div>
       )}
 
       <div ref={matchesAreaRef} className="min-w-0">
@@ -406,5 +406,58 @@ export function MatchesPage() {
         onConfirm={handleConfirmCancelMatch}
       />
     </>
+  );
+}
+
+interface HeadToHeadStatsProps {
+  type: "SINGLE" | "DOUBLE";
+  wins: number;
+  losses: number;
+  winRate: number;
+}
+
+function HeadToHeadStats({
+  type,
+  wins,
+  losses,
+  winRate,
+}: HeadToHeadStatsProps) {
+  const title = type === "SINGLE" ? "Single" : "Double";
+
+  return (
+    <div
+      aria-label={`${title} head-to-head statistics`}
+      role="group"
+      className="dashboard-panel flex min-h-9 min-w-0 items-center justify-between gap-2 px-3 text-xs"
+    >
+      <span
+        className={cn(
+          "inline-flex rounded-lg border px-2 py-0.5 text-xs font-medium",
+          type === "SINGLE"
+            ? "border-amber-400/40 bg-amber-400/10 text-amber-400"
+            : "border-sky-400/40 bg-sky-400/10 text-sky-400"
+        )}
+      >
+        {title}
+      </span>
+      <dl className="flex min-w-0 flex-1 items-center justify-between gap-3">
+        <div className="flex items-center gap-1.5 whitespace-nowrap">
+          <dt className="text-white/50">Wins</dt>
+          <dd className="font-semibold text-emerald-300 tabular-nums">
+            {wins}
+          </dd>
+        </div>
+        <div className="flex items-center gap-1.5 whitespace-nowrap">
+          <dt className="text-white/50">Losses</dt>
+          <dd className="font-semibold text-rose-300 tabular-nums">{losses}</dd>
+        </div>
+        <div className="flex items-center gap-1.5 whitespace-nowrap">
+          <dt className="text-white/50">Win rate</dt>
+          <dd className="font-semibold text-[var(--app-accent)] tabular-nums">
+            {winRate}%
+          </dd>
+        </div>
+      </dl>
+    </div>
   );
 }

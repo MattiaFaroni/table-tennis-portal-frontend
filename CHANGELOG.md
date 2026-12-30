@@ -1,3 +1,12 @@
+## Version 1.1.2
+
+**Release Date:** 2026-12-30
+
+### Improvements
+
+- Split head-to-head statistics into singles and doubles, with responsive cards styled to match the match type badges.
+- Prevented selecting the filtered player as their own opponent.
+
 ## Version 1.1.1
 
 **Release Date:** 2026-12-29
